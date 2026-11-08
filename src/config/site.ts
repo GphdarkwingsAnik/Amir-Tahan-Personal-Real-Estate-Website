@@ -53,7 +53,7 @@ export const siteConfig = {
     instagramDmUrl: "https://ig.me/m/awmir.tahan",
     areaFa: "قاسم‌آباد، مشهد",
     areaEn: "Qasem Abad, Mashhad",
-    mapsUrl: "https://maps.app.goo.gl/ehujAHZUvupXKdYj6?g_st=ac",
+    mapsUrl: "https://www.google.com/maps?q=36.366948,59.520666",
   },
 } as const;
 
