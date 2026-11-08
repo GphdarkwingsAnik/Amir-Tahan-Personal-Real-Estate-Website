@@ -33,7 +33,7 @@ export const siteConfig = {
    * تا آن زمان، تصویری که در استودیو «اعمال روی سایت» شده باشد نمایش داده می‌شود.
    */
   portrait: {
-    src: "/src/asset/portrait/amir-tahan.webp" as string,
+    src: "/images/amir-tahan.webp" as string,
     alt: "پرتره امیر طاهان، مشاور املاک و سرمایه‌گذاری در مشهد",
     /** نقطه کراپ تصویر برای حفظ چهره در همه ابعاد */
     focalPoint: "50% 28%",
