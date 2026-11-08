@@ -7,7 +7,7 @@
  * کانال ارتباطی مربوطه به‌صورت خودکار در هدر، هیرو، بخش تماس، فوتر و دکمه شناور
  * فعال می‌شود؛ بدون نیاز به تغییر هیچ کامپوننتی.
  */
-import portraitSrc from "../asset/portrait/amir-tahan.webp";
+import portraitSrc from "../src/asset/portrait/amir-tahan.webp";
 export const siteConfig = {
   brand: {
     nameFa: "امیر طهان",
