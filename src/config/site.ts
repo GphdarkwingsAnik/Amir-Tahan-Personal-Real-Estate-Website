@@ -7,7 +7,7 @@
  * کانال ارتباطی مربوطه به‌صورت خودکار در هدر، هیرو، بخش تماس، فوتر و دکمه شناور
  * فعال می‌شود؛ بدون نیاز به تغییر هیچ کامپوننتی.
  */
-import portraitSrc from "../src/asset/portrait/amir-tahan.webp";
+
 export const siteConfig = {
   brand: {
     nameFa: "امیر طهان",
@@ -34,7 +34,7 @@ export const siteConfig = {
    */
   portrait: {
     portrait: {
-  src: portraitSrc,
+  src: "/src/asset/portrait/amir-tahan.webp" as string,
   alt: "پرتره امیر طاهان، مشاور املاک و سرمایه‌گذاری در مشهد",
   focalPoint: "50% 28%",
 },
