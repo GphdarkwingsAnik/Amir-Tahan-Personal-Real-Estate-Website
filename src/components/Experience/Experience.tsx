@@ -64,7 +64,7 @@ export function Experience() {
                 src={`${PHOTO}&w=900&h=1125`}
                 srcSet={`${PHOTO}&w=600&h=750 600w, ${PHOTO}&w=900&h=1125 900w`}
                 sizes="(max-width: 1024px) 92vw, 460px"
-                alt="نمای هوایی شهر مشهد در شب، محدوده فعالیت امیر طاهان"
+                alt="نمای هوایی شهر مشهد در شب، محدوده فعالیت امیر طهان"
                 width={900}
                 height={1125}
                 loading="lazy"

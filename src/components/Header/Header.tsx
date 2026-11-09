@@ -56,7 +56,7 @@ export function Header() {
               go("hero");
             }}
             className="group shrink-0 rounded-lg"
-            aria-label="امیر طاهان — بازگشت به ابتدای صفحه"
+            aria-label="امیر طهان — بازگشت به ابتدای صفحه"
           >
             <Logo className="transition-transform duration-500 group-hover:-translate-y-0.5" />
           </a>

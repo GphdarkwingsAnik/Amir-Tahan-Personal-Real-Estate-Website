@@ -1,4 +1,4 @@
-import { Logo, Monogram } from "@/components/brand/Logo";
+import { Logo } from "@/components/brand/Logo";
 import { InstagramGlyph, WhatsappGlyph } from "@/components/ui/BrandIcon";
 import { expertise } from "@/data/content";
 import {
@@ -46,7 +46,7 @@ export function Footer() {
                 href={c.instagramUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label="صفحه اینستاگرام امیر طاهان"
+                aria-label="صفحه اینستاگرام امیر طهان"
                 className="grid h-11 w-11 place-items-center rounded-xl border border-white/10 bg-white/[0.04] text-mist-100 transition-all duration-300 hover:-translate-y-1 hover:border-gold-500/50 hover:text-gold-500"
               >
                 <InstagramGlyph className="h-5 w-5" />
@@ -56,7 +56,7 @@ export function Footer() {
                   href={whatsappHref()}
                   target="_blank"
                   rel="noopener noreferrer"
-                  aria-label="واتساپ امیر طاهان"
+                  aria-label="واتساپ امیر طهان"
                   className="grid h-11 w-11 place-items-center rounded-xl border border-white/10 bg-white/[0.04] text-mist-100 transition-all duration-300 hover:-translate-y-1 hover:border-success/50 hover:text-success"
                 >
                   <WhatsappGlyph className="h-5 w-5" />
@@ -65,7 +65,7 @@ export function Footer() {
               {hasPhone && (
                 <a
                   href={telHref}
-                  aria-label="تماس تلفنی با امیر طاهان"
+                  aria-label="تماس تلفنی با امیر طهان"
                   className="grid h-11 w-11 place-items-center rounded-xl border border-white/10 bg-white/[0.04] text-mist-100 transition-all duration-300 hover:-translate-y-1 hover:border-gold-500/50 hover:text-gold-500"
                 >
                   <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -76,7 +76,7 @@ export function Footer() {
               {hasEmail && (
                 <a
                   href={mailHref}
-                  aria-label="ایمیل امیر طاهان"
+                  aria-label="ایمیل امیر طهان"
                   className="grid h-11 w-11 place-items-center rounded-xl border border-white/10 bg-white/[0.04] text-mist-100 transition-all duration-300 hover:-translate-y-1 hover:border-gold-500/50 hover:text-gold-500"
                 >
                   <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -186,7 +186,7 @@ export function Footer() {
 
         <div className="mt-14 flex flex-col items-center justify-between gap-5 border-t border-white/[0.07] pt-7 sm:flex-row">
           <div className="flex items-center gap-3">
-            <Monogram className="h-8 w-8" tone="dark" framed={false} />
+            <Logo className="h-8" />
             <p className="text-[12.5px] text-mist-500">
               © {year} {siteConfig.brand.nameFa} — تمامی حقوق محفوظ است.
             </p>
@@ -195,17 +195,6 @@ export function Footer() {
             <span className="font-display text-[10px] tracking-[0.28em] text-mist-500">
               {siteConfig.brand.nameEn}
             </span>
-            <a
-              href="#portrait"
-              className="group inline-flex items-center gap-2 text-[12.5px] text-mist-400 transition-colors hover:text-gold-500"
-            >
-              <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <rect x="3" y="5" width="18" height="14" rx="2.5" />
-                <circle cx="9" cy="10.5" r="2" />
-                <path d="M3.5 17l5-4 4 3 3-2.5 5 4" />
-              </svg>
-              استودیوی تصویر
-            </a>
             <button
               type="button"
               onClick={() => scrollToSection("hero")}

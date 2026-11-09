@@ -1,9 +1,7 @@
 import { Reveal, SectionHeading } from "@/components/ui/Reveal";
 import { BrandIcon } from "@/components/ui/BrandIcon";
-import { Monogram } from "@/components/brand/Logo";
 import { aboutParagraphs, principles } from "@/data/content";
 import { siteConfig, toFa } from "@/config/site";
-import { usePortrait } from "@/hooks/usePortrait";
 
 const facts = [
   { k: "نام", v: siteConfig.brand.nameFa },
@@ -13,7 +11,6 @@ const facts = [
 ];
 
 export function About() {
-  const { src: portraitSrc, hasPortrait } = usePortrait();
   return (
     <section
       id="about"
@@ -50,19 +47,15 @@ export function About() {
           <Reveal delay={0.16}>
             <div className="mt-8 overflow-hidden rounded-2xl border border-navy-850/10 bg-white shadow-[0_28px_60px_-45px_rgba(16,29,56,0.6)]">
               <div className="flex items-center gap-3 border-b border-navy-850/8 bg-navy-850 px-5 py-4">
-                {hasPortrait ? (
-                  <img
-                    src={portraitSrc}
-                    alt={siteConfig.portrait.alt}
-                    width={44}
-                    height={44}
-                    loading="lazy"
-                    decoding="async"
-                    className="h-11 w-11 shrink-0 rounded-full object-cover object-top ring-1 ring-gold-500/45"
-                  />
-                ) : (
-                  <Monogram className="h-9 w-9" tone="dark" />
-                )}
+                <img
+                  src={siteConfig.portrait.src}
+                  alt={siteConfig.portrait.alt}
+                  width={44}
+                  height={44}
+                  loading="lazy"
+                  decoding="async"
+                  className="h-11 w-11 shrink-0 rounded-full object-cover object-top ring-1 ring-gold-500/45"
+                />
                 <div>
                   <p className="text-[14px] font-bold text-white">{siteConfig.brand.nameFa}</p>
                   <p className="font-display text-[9px] tracking-[0.28em] text-gold-500">

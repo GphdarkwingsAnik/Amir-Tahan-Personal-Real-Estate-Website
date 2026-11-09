@@ -23,20 +23,11 @@ export const siteConfig = {
     locale: "fa_IR",
   },
 
-  /**
-   * تصویر پرتره رسمی.
-   * راه انتشار دائمی: فایل خروجی «استودیوی تصویر» را در مسیر
-   *   src/assets/portrait/amir-tahan.webp
-   * قرار دهید و دو خط زیر را از حالت توضیح خارج کنید:
-   *   import portraitSrc from "@/assets/portrait/amir-tahan.webp";
-   *   src: portraitSrc,
-   * تا آن زمان، تصویری که در استودیو «اعمال روی سایت» شده باشد نمایش داده می‌شود.
-   */
-    portrait: {
-  src: portraitSrc,
-  alt: "پرتره امیر طاهان، مشاور املاک و سرمایه‌گذاری در مشهد",
-  focalPoint: "50% 28%",
-},
+  /** تصویر پرتره رسمی. */
+  portrait: {
+    src: portraitSrc,
+    alt: "پرتره امیر طهان، مشاور املاک و سرمایه‌گذاری در مشهد",
+  },
 
   contact: {
     /** شماره تماس — هنوز دریافت نشده (نمونه قالب: "+9851XXXXXXXX") */
@@ -65,7 +56,6 @@ export const hasPhone = siteConfig.contact.phone.trim().length > 0;
 export const hasWhatsapp = siteConfig.contact.whatsapp.trim().length > 0;
 export const hasEmail = siteConfig.contact.email.trim().length > 0;
 export const hasAddress = siteConfig.contact.officeAddress.trim().length > 0;
-export const hasPortrait = siteConfig.portrait.src.trim().length > 0;
 
 export const telHref = `tel:${siteConfig.contact.phone.replace(/\s+/g, "")}`;
 export const mailHref = `mailto:${siteConfig.contact.email}`;

@@ -1,7 +1,7 @@
 import { motion, useReducedMotion } from "framer-motion";
 import { PortraitPlate } from "./PortraitPlate";
-import { InstagramGlyph } from "@/components/ui/BrandIcon";
-import { siteConfig, toFa } from "@/config/site";
+import { InstagramGlyph, WhatsappGlyph } from "@/components/ui/BrandIcon";
+import { hasPhone, hasWhatsapp, siteConfig, telHref, toFa, whatsappHref } from "@/config/site";
 import { scrollToSection } from "@/hooks/useSiteHooks";
 import { expertise } from "@/data/content";
 
@@ -22,6 +22,63 @@ export function Hero() {
     { value: toFa(siteConfig.brand.yearsOfExperience), label: "سال سابقه فعالیت" },
     { value: siteConfig.contact.areaFa, label: "محدوده تخصصی", wide: true },
     { value: toFa(expertise.length), label: "حوزه تخصصی" },
+  ];
+
+  const quickContacts = [
+    {
+      key: "map",
+      label: "لوکیشن روی گوگل مپ",
+      href: siteConfig.contact.mapsUrl,
+      external: true,
+      icon: (
+        <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M12 21s7-5.6 7-11a7 7 0 10-14 0c0 5.4 7 11 7 11z" />
+          <circle cx="12" cy="10" r="2.6" />
+        </svg>
+      ),
+    },
+    ...(hasPhone
+      ? [
+          {
+            key: "tel",
+            label: "تماس تلفنی",
+            href: telHref,
+            external: false,
+            icon: (
+              <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M6.5 3.5h3l1.5 4-2 1.5a12 12 0 006 6l1.5-2 4 1.5v3a2 2 0 01-2.2 2A16.5 16.5 0 014.5 5.7 2 2 0 016.5 3.5z" />
+              </svg>
+            ),
+          },
+        ]
+      : []),
+    ...(hasWhatsapp
+      ? [
+          {
+            key: "wa",
+            label: "واتساپ",
+            href: whatsappHref(),
+            external: true,
+            icon: <WhatsappGlyph className="h-[18px] w-[18px]" />,
+          },
+        ]
+      : []),
+    ...(siteConfig.contact.telegram
+      ? [
+          {
+            key: "tg",
+            label: "تلگرام",
+            href: siteConfig.contact.telegram,
+            external: true,
+            icon: (
+              <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M21 4L3 11.2l5.4 2 2 6.3 3-3.6 4.8 3.6L21 4z" />
+                <path d="M8.4 13.2L21 4l-10.6 9.3" />
+              </svg>
+            ),
+          },
+        ]
+      : []),
   ];
 
   return (
@@ -103,6 +160,41 @@ export function Hero() {
           className="hero-plate mx-auto w-full max-w-[248px] sm:max-w-[320px] lg:max-w-[420px]"
         >
           <PortraitPlate />
+
+          {/* راه‌های ارتباطی فشرده، زیر تصویر هیرو */}
+          <motion.div
+            initial={reduce ? { opacity: 1 } : { opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.6, duration: 0.7, ease: EASE }}
+            className="mt-8 sm:mt-9"
+          >
+            <div className="flex items-center justify-center gap-3">
+              <span aria-hidden className="h-px w-8 bg-white/10" />
+              <span className="text-[11px] font-medium text-mist-400">راه‌های ارتباطی</span>
+              <span aria-hidden className="h-px w-8 bg-white/10" />
+            </div>
+
+            <ul aria-label="راه‌های ارتباطی" className="mt-3.5 flex flex-wrap items-center justify-center gap-2.5">
+              {quickContacts.map((c, i) => (
+                <li key={c.key}>
+                  <a
+                    href={c.href}
+                    {...(c.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                    aria-label={c.label}
+                    title={c.label}
+                    className={
+                      "grid h-11 w-11 place-items-center rounded-xl border backdrop-blur transition-all duration-300 hover:-translate-y-0.5 " +
+                      (i === 0
+                        ? "border-gold-500/40 bg-gold-500/[0.12] text-gold-500 hover:bg-gold-500/20"
+                        : "border-white/10 bg-white/[0.045] text-mist-100 hover:border-gold-500/55 hover:text-gold-400")
+                    }
+                  >
+                    {c.icon}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </motion.div>
         </motion.div>
 
         {/* ادامه معرفی */}

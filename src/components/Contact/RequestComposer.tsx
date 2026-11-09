@@ -121,7 +121,7 @@ export function RequestComposer({ prefill }: { prefill: { topic: RequestTopic; n
 
   const message = useMemo(() => {
     const lines = [
-      "درخواست مشاوره — وب‌سایت امیر طاهان",
+      "درخواست مشاوره — وب‌سایت امیر طهان",
       "————————————",
       `موضوع: ${topicLabel || "—"}`,
       `نام: ${form.name.trim() || "—"}`,
