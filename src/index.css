@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 /* ------------------------------------------------------------------
-   Fonts — local WOFF2 (variable), inlined at build time.
+   Fonts — self-hosted variable WOFF2 (Vazirmatn 100–900, Sora 100–800).
    Vazirmatn is split into arabic (Persian) + latin subsets so the
    browser only downloads the glyphs a page actually needs.
 ------------------------------------------------------------------- */
@@ -95,7 +95,6 @@
     background-color: var(--color-navy-950);
     color: var(--color-mist-100);
     font-family: var(--font-sans);
-    font-feature-settings: "ss01";
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
     overflow-x: hidden;
@@ -113,6 +112,7 @@
     font-weight: 800;
     line-height: 1.35;
     letter-spacing: -0.01em;
+    text-wrap: balance;
   }
 
   p {

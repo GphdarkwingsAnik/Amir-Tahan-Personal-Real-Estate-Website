@@ -2,9 +2,6 @@ import { Reveal, SectionHeading } from "@/components/ui/Reveal";
 import { experienceItems } from "@/data/content";
 import { siteConfig } from "@/config/site";
 
-const PHOTO =
-  "https://images.pexels.com/photos/8461634/pexels-photo-8461634.jpeg?auto=compress&cs=tinysrgb&fit=crop";
-
 export function Experience() {
   return (
     <section id="experience" className="relative overflow-hidden bg-navy-950 py-20 sm:py-24 lg:py-28">
@@ -60,17 +57,39 @@ export function Experience() {
         <Reveal delay={0.12} className="lg:sticky lg:top-[calc(var(--header-h)+40px)] lg:self-start">
           <figure className="relative overflow-hidden rounded-[24px] border border-white/10 bg-navy-900 shadow-[0_50px_90px_-55px_rgba(0,0,0,0.95)]">
             <div className="relative aspect-[4/5] w-full">
-              <img
-                src={`${PHOTO}&w=900&h=1125`}
-                srcSet={`${PHOTO}&w=600&h=750 600w, ${PHOTO}&w=900&h=1125 900w`}
-                sizes="(max-width: 1024px) 92vw, 460px"
-                alt="نمای هوایی شهر مشهد در شب، محدوده فعالیت امیر طهان"
-                width={900}
-                height={1125}
-                loading="lazy"
-                decoding="async"
-                className="h-full w-full object-cover opacity-80 transition-transform duration-[1200ms] hover:scale-[1.04]"
+              <div
+                aria-hidden
+                className="absolute inset-0"
+                style={{
+                  background:
+                    "radial-gradient(75% 55% at 50% 32%, rgba(34,80,143,0.45), transparent 72%), radial-gradient(55% 38% at 88% 88%, rgba(233,197,46,0.10), transparent 70%), linear-gradient(160deg, #0D1B31, #0A1322)",
+                }}
               />
+              <div
+                aria-hidden
+                className="absolute inset-0"
+                style={{
+                  backgroundImage:
+                    "linear-gradient(rgba(143,180,230,0.09) 1px, transparent 1px), linear-gradient(90deg, rgba(143,180,230,0.09) 1px, transparent 1px)",
+                  backgroundSize: "38px 38px",
+                }}
+              />
+              <svg
+                aria-hidden
+                viewBox="0 0 400 500"
+                preserveAspectRatio="xMidYMid slice"
+                className="absolute inset-0 h-full w-full"
+              >
+                <g fill="none" stroke="#6B93C9">
+                  <circle cx="200" cy="210" r="150" strokeOpacity="0.22" />
+                  <circle cx="200" cy="210" r="105" strokeOpacity="0.16" strokeDasharray="3 9" />
+                  <circle cx="200" cy="210" r="58" strokeOpacity="0.12" />
+                  <path d="M200 30v360M20 210h360" strokeOpacity="0.10" />
+                </g>
+                <circle cx="200" cy="210" r="4.5" fill="#E9C52E" />
+                <circle cx="200" cy="210" r="12" fill="none" stroke="#E9C52E" strokeOpacity="0.55" />
+                <circle cx="200" cy="210" r="26" fill="none" stroke="#E9C52E" strokeOpacity="0.18" />
+              </svg>
               <div
                 aria-hidden
                 className="absolute inset-0"

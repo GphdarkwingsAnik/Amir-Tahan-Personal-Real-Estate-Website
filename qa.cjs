@@ -7,7 +7,21 @@ const DIST = path.join(__dirname, "dist");
 const SHOTS = "/tmp/shots";
 fs.mkdirSync(SHOTS, { recursive: true });
 
-const types = { ".html": "text/html", ".jpg": "image/jpeg", ".svg": "image/svg+xml", ".xml": "application/xml", ".txt": "text/plain", ".webmanifest": "application/manifest+json" };
+const types = {
+  ".html": "text/html; charset=utf-8",
+  ".js": "text/javascript; charset=utf-8",
+  ".css": "text/css; charset=utf-8",
+  ".woff2": "font/woff2",
+  ".png": "image/png",
+  ".jpg": "image/jpeg",
+  ".jpeg": "image/jpeg",
+  ".webp": "image/webp",
+  ".ico": "image/x-icon",
+  ".svg": "image/svg+xml",
+  ".xml": "application/xml",
+  ".txt": "text/plain",
+  ".webmanifest": "application/manifest+json",
+};
 
 const server = http.createServer((req, res) => {
   const url = req.url.split("?")[0];
@@ -23,7 +37,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 (async () => {
   await new Promise((r) => server.listen(4321, r));
-  const browser = await chromium.launch();
+  const browser = await chromium.launch(process.env.PW_CHANNEL ? { channel: process.env.PW_CHANNEL } : {});
   const errors = [];
   const report = [];
   const ok = (n, v, extra = "") => report.push(`${v ? "PASS" : "FAIL"}  ${n}${extra ? " :: " + extra : ""}`);
