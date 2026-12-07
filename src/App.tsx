@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { lazy, Suspense, useCallback, useState } from "react";
 import { Header } from "@/components/Header/Header";
 import { Hero, KeywordTicker } from "@/components/Hero/Hero";
 import { About } from "@/components/About/About";
@@ -9,10 +9,36 @@ import { InstagramSection } from "@/components/Instagram/InstagramSection";
 import { Contact } from "@/components/Contact/Contact";
 import { Footer } from "@/components/Footer/Footer";
 import { FloatingContact } from "@/components/FloatingContact/FloatingContact";
+import { ValuationTeaser } from "@/features/valuation/ValuationTeaser";
 import { scrollToSection } from "@/hooks/useSiteHooks";
 import type { RequestTopic } from "@/data/content";
+import { isValuationRoute } from "@/utils/routes";
+
+const ValuationPage = lazy(() =>
+  import("@/features/valuation/ValuationPage").then((module) => ({
+    default: module.ValuationPage,
+  })),
+);
 
 export default function App() {
+  if (!isValuationRoute()) return <HomePage />;
+  return (
+    <Suspense
+      fallback={
+        <div className="grid min-h-screen place-items-center bg-navy-950">
+          <div className="flex flex-col items-center gap-3">
+            <span className="h-8 w-8 animate-spin rounded-full border-2 border-white/15 border-t-gold-500 motion-reduce:animate-none" />
+            <span className="text-[12.5px] text-mist-400">در حال بارگذاری ابزار برآورد…</span>
+          </div>
+        </div>
+      }
+    >
+      <ValuationPage />
+    </Suspense>
+  );
+}
+
+function HomePage() {
   const [prefill, setPrefill] = useState<{ topic: RequestTopic; nonce: number } | null>(null);
 
   const handleRequest = useCallback((topic: RequestTopic) => {
@@ -34,6 +60,7 @@ export default function App() {
       <main>
         <Hero />
         <KeywordTicker />
+        <ValuationTeaser />
         <About />
         <Expertise onRequest={handleRequest} />
         <Services onRequest={handleRequest} />

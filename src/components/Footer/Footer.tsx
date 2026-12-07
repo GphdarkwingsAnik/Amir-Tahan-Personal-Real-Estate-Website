@@ -13,10 +13,12 @@ import {
   whatsappHref,
 } from "@/config/site";
 import { scrollToSection } from "@/hooks/useSiteHooks";
+import { isValuationRoute, sectionHref, VALUATION_PATH } from "@/utils/routes";
 
 export function Footer() {
   const c = siteConfig.contact;
   const year = persianYear();
+  const isTool = isValuationRoute();
 
   return (
     <footer className="relative overflow-hidden border-t border-white/[0.08] bg-[#080E1A] pt-16 pb-8">
@@ -94,8 +96,9 @@ export function Footer() {
               {navSections.map((s) => (
                 <li key={s.id}>
                   <a
-                    href={`#${s.id}`}
+                    href={sectionHref(s.id)}
                     onClick={(e) => {
+                      if (isTool) return;
                       e.preventDefault();
                       scrollToSection(s.id);
                     }}
@@ -106,6 +109,19 @@ export function Footer() {
                   </a>
                 </li>
               ))}
+              <li>
+                <a
+                  href={VALUATION_PATH}
+                  aria-current={isTool ? "page" : undefined}
+                  className="group inline-flex items-center gap-2 text-[13.5px] font-semibold text-gold-400 transition-colors hover:text-gold-300"
+                >
+                  <span className="h-px w-0 bg-gold-500 transition-all duration-300 group-hover:w-4" />
+                  برآورد قیمت ملک
+                  <span className="rounded bg-gold-500/15 px-1.5 py-0.5 text-[9px] font-bold text-gold-300">
+                    جدید
+                  </span>
+                </a>
+              </li>
             </ul>
           </nav>
 
@@ -115,8 +131,9 @@ export function Footer() {
               {expertise.map((e) => (
                 <li key={e.id}>
                   <a
-                    href="#expertise"
+                    href={sectionHref("expertise")}
                     onClick={(ev) => {
+                      if (isTool) return;
                       ev.preventDefault();
                       scrollToSection("expertise");
                     }}
@@ -172,14 +189,21 @@ export function Footer() {
               </li>
             </ul>
             <a
-              href="#contact"
+              href={sectionHref("contact")}
               onClick={(e) => {
+                if (isTool) return;
                 e.preventDefault();
                 scrollToSection("contact");
               }}
               className="btn btn-gold mt-6 w-full !py-3 !text-[13.5px]"
             >
               درخواست مشاوره
+            </a>
+            <a
+              href={VALUATION_PATH}
+              className="btn btn-navy mt-2 w-full !py-3 !text-[12.5px]"
+            >
+              برآورد قیمت ملک
             </a>
           </div>
         </div>
@@ -197,7 +221,13 @@ export function Footer() {
             </span>
             <button
               type="button"
-              onClick={() => scrollToSection("hero")}
+              onClick={() => {
+                if (isTool) {
+                  window.scrollTo({ top: 0, behavior: "smooth" });
+                  return;
+                }
+                scrollToSection("hero");
+              }}
               className="group inline-flex items-center gap-2 text-[12.5px] text-mist-400 transition-colors hover:text-gold-500"
             >
               بازگشت به بالا

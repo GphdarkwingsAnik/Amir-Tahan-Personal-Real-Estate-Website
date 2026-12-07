@@ -4,15 +4,18 @@ import { Logo } from "@/components/brand/Logo";
 import { InstagramGlyph } from "@/components/ui/BrandIcon";
 import { navSections, siteConfig, hasPhone, telHref } from "@/config/site";
 import { scrollToSection, useScrollSpy, useScrolled } from "@/hooks/useSiteHooks";
+import { isValuationRoute, sectionHref, VALUATION_PATH } from "@/utils/routes";
 import { cn } from "@/utils/cn";
 
 const ids = navSections.map((s) => s.id);
+const EMPTY_IDS: readonly string[] = [];
 const EASE = [0.22, 1, 0.36, 1] as const;
 
 export function Header() {
   const [open, setOpen] = useState(false);
   const scrolled = useScrolled(30);
-  const active = useScrollSpy(ids);
+  const isTool = isValuationRoute();
+  const active = useScrollSpy(isTool ? EMPTY_IDS : ids);
   const { scrollYProgress } = useScroll();
   const progress = useSpring(scrollYProgress, { stiffness: 140, damping: 26, mass: 0.3 });
 
@@ -50,8 +53,9 @@ export function Header() {
           )}
         >
           <a
-            href="#hero"
+            href={isTool ? "/" : "#hero"}
             onClick={(e) => {
+              if (isTool) return;
               e.preventDefault();
               go("hero");
             }}
@@ -67,9 +71,10 @@ export function Header() {
               return (
                 <a
                   key={item.id}
-                  href={`#${item.id}`}
+                  href={sectionHref(item.id)}
                   aria-current={isActive ? "true" : undefined}
                   onClick={(e) => {
+                    if (isTool) return;
                     e.preventDefault();
                     go(item.id);
                   }}
@@ -92,18 +97,34 @@ export function Header() {
           </nav>
 
           <div className="flex items-center gap-2.5">
+            <a
+              href={VALUATION_PATH}
+              aria-current={isTool ? "page" : undefined}
+              className={cn(
+                "hidden items-center gap-2 rounded-xl border px-3.5 py-2.5 text-[12.5px] font-semibold transition-colors md:inline-flex",
+                isTool
+                  ? "border-gold-500/55 bg-gold-500/10 text-gold-300"
+                  : "border-white/12 text-mist-100 hover:border-gold-500/50 hover:text-gold-400",
+              )}
+            >
+              <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M4 19V9M10 19V5M16 19v-7M22 19H2" />
+              </svg>
+              برآورد قیمت
+            </a>
             {hasPhone && (
               <a
                 href={telHref}
-                className="hidden rounded-xl border border-white/12 px-4 py-2.5 text-[13px] font-semibold text-mist-100 transition-colors hover:border-gold-500/50 hover:text-gold-400 md:inline-flex"
+                className="hidden rounded-xl border border-white/12 px-4 py-2.5 text-[13px] font-semibold text-mist-100 transition-colors hover:border-gold-500/50 hover:text-gold-400 xl:inline-flex"
                 dir="ltr"
               >
                 {siteConfig.contact.phone}
               </a>
             )}
             <a
-              href="#contact"
+              href={sectionHref("contact")}
               onClick={(e) => {
+                if (isTool) return;
                 e.preventDefault();
                 go("contact");
               }}
@@ -116,8 +137,9 @@ export function Header() {
             </a>
 
             <a
-              href="#contact"
+              href={sectionHref("contact")}
               onClick={(e) => {
+                if (isTool) return;
                 e.preventDefault();
                 go("contact");
               }}
@@ -203,8 +225,9 @@ export function Header() {
                     className="border-b border-white/[0.07]"
                   >
                     <a
-                      href={`#${item.id}`}
+                      href={sectionHref(item.id)}
                       onClick={(e) => {
+                        if (isTool) return;
                         e.preventDefault();
                         go(item.id);
                       }}
@@ -226,8 +249,23 @@ export function Header() {
                 className="mt-7 flex flex-col gap-3"
               >
                 <a
-                  href="#contact"
+                  href={VALUATION_PATH}
+                  className="flex items-center justify-between gap-3 rounded-2xl border border-gold-500/35 bg-gold-500/[0.07] px-4 py-3.5"
+                >
+                  <span>
+                    <span className="block text-[15px] font-bold text-gold-300">برآورد قیمت ملک</span>
+                    <span className="mt-0.5 block text-[11px] text-mist-400">
+                      با نقشهٔ محله‌های مشهد
+                    </span>
+                  </span>
+                  <span className="rounded-full bg-gold-500 px-2 py-0.5 text-[9.5px] font-bold text-navy-950">
+                    جدید
+                  </span>
+                </a>
+                <a
+                  href={sectionHref("contact")}
                   onClick={(e) => {
+                    if (isTool) return;
                     e.preventDefault();
                     go("contact");
                   }}

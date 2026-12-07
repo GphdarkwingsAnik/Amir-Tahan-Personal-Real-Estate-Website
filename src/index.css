@@ -356,6 +356,34 @@
   }
 }
 
+/* ---------------- نقشهٔ برآورد ---------------- */
+.map-zone {
+  cursor: pointer;
+  outline: none;
+  transition:
+    fill 0.2s ease,
+    stroke 0.2s ease;
+}
+.map-zone:focus-visible {
+  stroke: var(--color-gold-400);
+  stroke-width: 3;
+}
+.map-label,
+.map-hood-label {
+  display: none;
+  font-family: var(--font-sans);
+}
+@media (min-width: 640px) {
+  .map-label,
+  .map-hood-label {
+    display: block;
+  }
+}
+.pin-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
 /* ---------------- motion ---------------- */
 @keyframes glow-drift {
   0%,
