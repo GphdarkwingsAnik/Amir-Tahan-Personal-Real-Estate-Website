@@ -8,7 +8,7 @@ import { ResultPanel } from "./ResultPanel";
 import {
   getArea,
   getNeighborhood,
-  mashhadAreas,
+  qasemabad,
   type Neighborhood,
   type ValuationArea,
   type Vec2,
@@ -27,7 +27,7 @@ import {
   type ValuationResult,
 } from "./estimate";
 
-const DRAFT_KEY = "at-valuation-draft-v1";
+const DRAFT_KEY = "at-valuation-draft-v2";
 const EASE = [0.22, 1, 0.36, 1] as const;
 const TOTAL_STEPS = 5;
 
@@ -48,7 +48,7 @@ interface WizardState {
 }
 
 const emptyState: WizardState = {
-  areaId: "",
+  areaId: qasemabad.id,
   neighborhood: "",
   areaSqm: "85",
   constructionYear: "",
@@ -76,15 +76,15 @@ function loadDraft(): WizardState {
     const raw = localStorage.getItem(DRAFT_KEY);
     if (!raw) return emptyState;
     const parsed = JSON.parse(raw) as Partial<WizardState>;
-    const area = parsed.areaId ? getArea(parsed.areaId) : undefined;
+    const area = getArea(parsed.areaId ?? "") ?? qasemabad;
     const neighborhood =
-      area && parsed.neighborhood && getNeighborhood(area, parsed.neighborhood)
+      parsed.neighborhood && getNeighborhood(area, parsed.neighborhood)
         ? parsed.neighborhood
         : "";
     return {
       ...emptyState,
       ...parsed,
-      areaId: area ? area.id : "",
+      areaId: area.id,
       neighborhood,
       deed: deedOptions.some((item) => item.id === parsed.deed) ? parsed.deed! : "owned",
       parking: parkingOptions.some((item) => item.id === parsed.parking) ? parsed.parking! : "normal",
@@ -375,7 +375,7 @@ export function ValuationWizard() {
               {step === 5 && "اطلاعات آماده برآورد است"}
             </h3>
             <p className="mt-2 text-[12.5px] leading-[2] text-mist-400">
-              {step === 1 && "نوع ملک و موقعیت آن را انتخاب کنید؛ می‌توانید مستقیم روی نقشه بزنید."}
+              {step === 1 && "نوع ملک را بررسی و محله را روی نقشهٔ قاسم‌آباد انتخاب کنید."}
               {step === 2 && "سن بنا یکی از مؤثرترین عوامل در برآورد قیمت است؛ نزدیک‌ترین سال را انتخاب کنید."}
               {step === 3 && "متراژ مفید، تعداد خواب و موقعیت واحد در ساختمان را وارد کنید."}
               {step === 4 && "این موارد بر ارزش‌گذاری ملک اثر می‌گذارند؛ اگر امکانی وجود ندارد، تیک آن را بردارید."}
@@ -420,32 +420,23 @@ export function ValuationWizard() {
 
                   <div className="grid gap-4 sm:grid-cols-2">
                     <div>
-                      <FieldLabel htmlFor="val-area">محدوده</FieldLabel>
-                      <div className="relative mt-2.5">
-                        <select
-                          id="val-area"
-                          className="field appearance-none pl-10"
-                          value={state.areaId}
-                          aria-invalid={Boolean(errors.areaId)}
-                          onChange={(event) => {
-                            const next = event.target.value;
-                            setMapPoint(null);
-                            patch("areaId", next);
-                            patch("neighborhood", "");
-                          }}
-                        >
-                          <option value="" className="bg-navy-900">
-                            محدوده را انتخاب کنید
-                          </option>
-                          {mashhadAreas.map((item) => (
-                            <option key={item.id} value={item.id} className="bg-navy-900">
-                              {item.label}
-                            </option>
-                          ))}
-                        </select>
-                        <SelectCaret />
+                      <FieldLabel>محدوده</FieldLabel>
+                      <div className="mt-2.5 flex items-center justify-between gap-2 rounded-xl border border-gold-500/40 bg-gold-500/[0.08] px-3.5 py-[13px]">
+                        <span className="flex items-center gap-2 text-[13px] font-bold text-gold-200">
+                          <svg viewBox="0 0 24 24" className="h-4 w-4 text-gold-400" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                            <path d="M12 21s7-6.1 7-11a7 7 0 10-14 0c0 4.9 7 11 7 11z" />
+                            <circle cx="12" cy="10" r="2.6" />
+                          </svg>
+                          قاسم‌آباد
+                          <span className="text-[11px] font-medium text-gold-300/80">(شهرک غرب)</span>
+                        </span>
+                        <span className="rounded bg-gold-500/15 px-1.5 py-0.5 text-[9.5px] font-bold text-gold-300">
+                          فعال
+                        </span>
                       </div>
-                      <FieldError msg={errors.areaId} />
+                      <p className="mt-2 text-[10.5px] leading-[1.9] text-mist-500">
+                        سایر محدوده‌های مشهد به‌زودی اضافه می‌شوند.
+                      </p>
                     </div>
                     <div>
                       <FieldLabel htmlFor="val-hood">محله</FieldLabel>
@@ -656,9 +647,6 @@ export function ValuationWizard() {
             بازگشت
           </button>
           <div className="flex items-center gap-3">
-            <span className="hidden text-[11px] text-mist-500 sm:inline">
-              اطلاعات فقط روی همین دستگاه ذخیره می‌شود
-            </span>
             <button
               type="button"
               onClick={step === TOTAL_STEPS ? submit : goNext}

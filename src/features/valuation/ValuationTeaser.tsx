@@ -1,5 +1,4 @@
 import { motion, useReducedMotion } from "framer-motion";
-import { cityOutline, polygonPath, polygonPoints } from "./areas";
 import { VALUATION_PATH } from "@/utils/routes";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
@@ -42,12 +41,18 @@ export function ValuationTeaser() {
                 قبل از معامله، برآورد اولیهٔ قیمت ملک را ببینید
               </h2>
               <p className="mt-3 max-w-xl text-[13px] leading-[2.1] text-mist-400 sm:text-[14px]">
-                کافی است محله را روی نقشهٔ مشهد انتخاب کنید و مشخصات واحد را وارد کنید؛ در پنج
-                مرحله کوتاه، برآورد تقریبی قیمت به‌همراه اثر هر ویژگی روی عدد را می‌بینید.
+                کافی است محله را روی نقشهٔ واقعی قاسم‌آباد (شهرک غرب) انتخاب کنید و مشخصات واحد را
+                وارد کنید؛ در پنج مرحله کوتاه، برآورد تقریبی قیمت به‌همراه اثر هر ویژگی روی عدد را
+                می‌بینید.
               </p>
 
               <ul className="mt-5 flex flex-wrap gap-2">
-                {["نقشهٔ محله‌های مشهد", "۵ مرحله کوتاه", "بدون هزینه", "اطلاعات محلی"].map((item) => (
+                {[
+                  "نقشهٔ واقعی محله‌های قاسم‌آباد",
+                  "۵ مرحله کوتاه",
+                  "بدون هزینه",
+                  "سایر محدوده‌ها به‌زودی",
+                ].map((item) => (
                   <li
                     key={item}
                     className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.035] px-2.5 py-1.5 text-[11px] text-mist-300"
@@ -74,10 +79,10 @@ export function ValuationTeaser() {
             <div className="relative">
               <div className="overflow-hidden rounded-2xl border border-white/10 bg-navy-950/70 shadow-[0_30px_70px_-45px_rgba(0,0,0,1)]">
                 <svg
-                  viewBox="0 0 1000 640"
+                  viewBox="0 0 1000 645"
                   aria-hidden="true"
                   className="block w-full"
-                  style={{ aspectRatio: "1000 / 640" }}
+                  style={{ aspectRatio: "1000 / 645" }}
                 >
                   <defs>
                     <pattern id="teaser-grid" width="40" height="40" patternUnits="userSpaceOnUse">
@@ -87,31 +92,38 @@ export function ValuationTeaser() {
                       <stop offset="0%" stopColor="#142443" />
                       <stop offset="100%" stopColor="#0B1220" />
                     </radialGradient>
+                    <clipPath id="teaser-clip">
+                      <polygon points={TEASER_OUTLINE} />
+                    </clipPath>
                   </defs>
-                  <rect width="1000" height="640" fill="url(#teaser-glow)" />
-                  <rect width="1000" height="640" fill="url(#teaser-grid)" />
-                  <g transform="translate(0 20)">
-                    <polygon
-                      points={polygonPoints(cityOutline)}
-                      fill="rgba(16,29,56,0.4)"
-                      stroke="rgba(233,197,46,0.3)"
-                      strokeWidth="2.5"
-                    />
-                    <path d={polygonPath([[300, 200], [400, 170], [450, 250], [430, 340], [320, 330]])} fill="rgba(233,197,46,0.16)" stroke="#E9C52E" strokeWidth="2.5" strokeLinejoin="round" />
-                    <path d="M370 262c-8 0-14 6-14 14 0 10 14 23 14 23s14-13 14-23c0-8-6-14-14-14z" fill="#E9C52E" stroke="#0B1220" strokeWidth="2" />
-                    <circle cx="370" cy="276" r="4.5" fill="#0B1220" />
-                    <circle cx="370" cy="262" r="22" fill="none" stroke="rgba(233,197,46,0.35)" strokeWidth="2" className="anim-ring pin-ring" />
-                    <path d="M170 120C260 250 300 380 285 560" fill="none" stroke="rgba(107,147,201,0.28)" strokeWidth="2.5" />
-                    <path d="M110 400C300 370 520 360 800 400" fill="none" stroke="rgba(107,147,201,0.28)" strokeWidth="2.5" />
-                    <path d="M600 110C610 260 640 400 705 560" fill="none" stroke="rgba(107,147,201,0.2)" strokeWidth="2" />
+                  <rect width="1000" height="645" fill="url(#teaser-glow)" />
+                  <rect width="1000" height="645" fill="url(#teaser-grid)" />
+                  <polygon
+                    points={TEASER_OUTLINE}
+                    fill="rgba(20,36,67,0.55)"
+                    stroke="rgba(233,197,46,0.55)"
+                    strokeWidth="2.5"
+                    strokeLinejoin="round"
+                  />
+                  <g clipPath="url(#teaser-clip)" stroke="rgba(143,178,224,0.32)" strokeWidth="2" fill="none" strokeLinecap="round">
+                    {TEASER_STREETS.map((d) => (
+                      <path key={d} d={d} />
+                    ))}
                   </g>
+                  <g clipPath="url(#teaser-clip)" stroke="rgba(143,178,224,0.16)" strokeWidth="1.2" fill="none">
+                    <path d="M235 120C330 250 350 400 300 560" />
+                    <path d="M150 400C330 380 560 370 860 410" />
+                  </g>
+                  <path d="M500 310c-8 0-14 6-14 14 0 10 14 23 14 23s14-13 14-23c0-8-6-14-14-14z" fill="#E9C52E" stroke="#0B1220" strokeWidth="2" />
+                  <circle cx="500" cy="324" r="4.5" fill="#0B1220" />
+                  <circle cx="500" cy="310" r="22" fill="none" stroke="rgba(233,197,46,0.35)" strokeWidth="2" className="anim-ring pin-ring" />
                 </svg>
                 <div className="absolute inset-x-3 bottom-3 flex items-center justify-between gap-2 rounded-xl border border-white/10 bg-navy-950/85 px-3.5 py-2.5 backdrop-blur">
                   <span className="flex items-center gap-2 text-[11px] text-mist-300">
                     <span className="h-1.5 w-1.5 rounded-full bg-gold-500" />
-                    انتخاب محدوده از روی نقشه
+                    انتخاب محله از روی نقشه
                   </span>
-                  <span className="font-display text-[9.5px] tracking-[0.2em] text-gold-400">MASHHAD</span>
+                  <span className="font-display text-[9.5px] tracking-[0.2em] text-gold-400">QASEMABAD</span>
                 </div>
               </div>
             </div>
@@ -121,3 +133,14 @@ export function ValuationTeaser() {
     </section>
   );
 }
+
+// مرز واقعی محدودهٔ قاسم‌آباد (منطقه ۱۰ مشهد) از OpenStreetMap — فقط خط دور برای پیش‌نمایش
+const TEASER_OUTLINE =
+  "23.4,579.9 45,599.4 59.6,607.5 81.3,612.5 254.5,613.7 304.5,616.3 375.1,624.9 402.3,627.3 489,629.7 782.3,631 912.4,630.5 931.7,629.1 946.6,600.4 974.5,490.3 976.6,474.3 966.2,439.2 962.6,434.6 930.3,404.2 925.7,398.7 921.7,392.4 916,375.5 905,358.9 874.5,307.7 872.4,301.5 871.9,294.8 864.1,281.9 859,276 851.7,271.3 737.9,208.4 710.4,192.7 696.3,183.2 679.5,170.3 623.3,119.4 588.2,89.5 505.2,14";
+
+// چند معبر اصلی واقعی (نمونهٔ کوچک از نقشهٔ کامل برای پیش‌نمایش)
+const TEASER_STREETS = [
+  "M475.9 470L458.2 471.2L441.9 475L433.8 478.6L428.8 481.8L421.1 488.3L416.1 494.6L411.6 503.6L410 512.9L407.6 547.7",
+  "M782.6 405.2L769.8 412.1L760.1 415.8L748.6 417L732.3 414.9L723.6 415.1L715 417.3L706.2 421.3",
+  "M542.1 472.7L546 472.1L594.3 473.3L606 471.9L610.7 470.6L620.1 466.5L702.4 424.8",
+];

@@ -20,9 +20,8 @@ const TOOL_URL = `https://amirtahan.ir${VALUATION_PATH}`;
 
 const highlights = [
   { label: "۵ مرحله کوتاه", icon: "steps" },
-  { label: "نقشهٔ محله‌های مشهد", icon: "map" },
+  { label: "نقشهٔ محله‌های قاسم‌آباد", icon: "map" },
   { label: "بدون هزینه", icon: "free" },
-  { label: "اطلاعات روی دستگاه شما", icon: "shield" },
 ] as const;
 
 export function ValuationPage() {
@@ -36,7 +35,7 @@ export function ValuationPage() {
       try {
         await navigator.share({
           title: "برآوردگر قیمت ملک — امیر طهان",
-          text: "قیمت ملک خود در مشهد را با نقشهٔ محله‌ها برآورد کنید.",
+          text: "قیمت ملک خود در قاسم‌آباد مشهد را با نقشهٔ محله‌ها برآورد کنید.",
           url: `${window.location.origin}${VALUATION_PATH}`,
         });
         return;
@@ -116,15 +115,15 @@ export function ValuationPage() {
                   </span>
                   <span className="text-[11.5px] font-semibold text-gold-300">ابزار جدید امیر طهان</span>
                 </div>
-                <h1 className="mt-4 max-w-2xl text-[30px] leading-[1.3] font-black tracking-[-0.01em] text-white sm:text-[40px]">
+                <h1 className="mt-4 text-[23px] leading-[1.3] font-black tracking-[-0.01em] text-white sm:whitespace-nowrap sm:text-[clamp(26px,3.2vw,38px)]">
                   قیمت ملک خود در مشهد را
                   <span className="text-gold-400"> برآورد </span>
                   کنید
                 </h1>
                 <p className="mt-4 max-w-2xl text-[13.5px] leading-[2.15] text-mist-400 sm:text-[15px]">
-                  محدوده و محله را روی نقشه انتخاب کنید، سال ساخت و مشخصات واحد را وارد کنید و در
-                  پنج مرحله یک برآورد اولیهٔ قیمت بگیرید. نتیجه بر پایهٔ نرخ تقریبی هر محله و
-                  ویژگی‌های ملک محاسبه می‌شود.
+                  محله را روی نقشهٔ قاسم‌آباد انتخاب کنید، سال ساخت و مشخصات واحد را وارد کنید و در
+                  پنج مرحله یک برآورد اولیهٔ قیمت بگیرید. نتیجه بر پایهٔ نرخ بازار هر محله و
+                  ویژگی‌های ملک محاسبه می‌شود. سایر محدوده‌های مشهد به‌زودی اضافه می‌شوند.
                 </p>
               </motion.div>
 
@@ -159,7 +158,7 @@ export function ValuationPage() {
                 <h2 className="text-[14px] font-extrabold text-white">این ابزار چطور کار می‌کند؟</h2>
                 <ol className="mt-4 space-y-4">
                   {[
-                    ["محدوده را انتخاب کنید", "از فهرست یا با زدن روی نقشهٔ محله‌های مشهد."],
+                    ["محدوده را انتخاب کنید", "محله را از فهرست یا با زدن روی نقشهٔ قاسم‌آباد مشخص کنید."],
                     ["مشخصات ملک را وارد کنید", "سال ساخت، متراژ، طبقه و امکانات واحد."],
                     ["برآورد اولیه را ببینید", "قیمت تقریبی، بازه و اثر هر ویژگی روی عدد."],
                   ].map(([title, text], index) => (
@@ -240,9 +239,9 @@ export function ValuationPage() {
           </div>
 
           <p className="mx-auto mt-8 max-w-3xl rounded-xl border border-white/[0.07] bg-white/[0.02] px-4 py-3 text-center text-[11px] leading-[2] text-mist-400/85">
-            نرخ‌های پایه بر اساس میانهٔ آگهی‌های آذر ۱۴۰۵ محله‌ها (کیلید، دیدی‌بود و دیوار) تنظیم
-            شده‌اند و ممکن است با معاملات همان روز اختلاف داشته باشند. این ابزار سند ارزیابی
-            رسمی نیست.
+            نرخ‌های پایه بر اساس میانگین قیمت هر متر مربع آگهی‌های آذر ۱۴۰۵ محله‌های قاسم‌آباد
+            (تیندکس، کیلید و دیوار) تنظیم شده‌اند و ممکن است با معاملات همان روز اختلاف داشته
+            باشند. این ابزار سند ارزیابی رسمی نیست.
           </p>
         </section>
       </main>
@@ -257,7 +256,6 @@ function HighlightIcon({ kind }: { kind: (typeof highlights)[number]["icon"] }) 
     steps: <path d="M4 18h4v-5h4V9h4V4h4" />,
     map: <path d="M9 4l6-2 6 2v16l-6 2-6-2-6 2V6l6-2zM9 4v16M15 6v16" />,
     free: <path d="M12 3l2.4 6.1L21 12l-6.6 2.9L12 21l-2.4-6.1L3 12l6.6-2.9z" />,
-    shield: <path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6l7-3z" />,
   };
   return (
     <svg viewBox="0 0 24 24" className="h-4 w-4 text-gold-500" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
