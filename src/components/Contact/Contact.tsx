@@ -12,6 +12,7 @@ import {
   type SectionId,
 } from "@/config/site";
 import type { RequestTopic } from "@/data/content";
+import { trackEvent } from "@/lib/track";
 
 const checklist = [
   "نوع ملک و متراژ تقریبی",
@@ -58,6 +59,7 @@ export function Contact({ prefill }: { prefill: { topic: RequestTopic; nonce: nu
                 href={c.instagramDmUrl}
                 target="_blank"
                 rel="noopener noreferrer"
+                onClick={() => trackEvent("instagram_click", { placement: "contact" })}
                 className="group relative flex items-center gap-4 overflow-hidden rounded-2xl border border-gold-500/25 bg-[linear-gradient(140deg,rgba(233,197,46,0.13),rgba(25,60,112,0.28))] p-5 transition-all duration-400 hover:-translate-y-1 hover:border-gold-500/60"
               >
                 <span
@@ -87,7 +89,7 @@ export function Contact({ prefill }: { prefill: { topic: RequestTopic; nonce: nu
 
             {hasPhone && (
               <Reveal delay={0.09}>
-                <a href={telHref} className="group flex items-center gap-4 rounded-2xl border border-white/[0.09] bg-white/[0.035] p-5 transition-all duration-400 hover:-translate-y-1 hover:border-gold-500/45">
+                <a href={telHref} onClick={() => trackEvent("call_click", { placement: "contact" })} className="group flex items-center gap-4 rounded-2xl border border-white/[0.09] bg-white/[0.035] p-5 transition-all duration-400 hover:-translate-y-1 hover:border-gold-500/45">
                   <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl border border-gold-500/25 bg-gold-500/[0.07] text-gold-500">
                     <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                       <path d="M6.5 3.5h3l1.5 4-2 1.5a12 12 0 006 6l1.5-2 4 1.5v3a2 2 0 01-2.2 2A16.5 16.5 0 014.5 5.7 2 2 0 016.5 3.5z" />
@@ -105,7 +107,7 @@ export function Contact({ prefill }: { prefill: { topic: RequestTopic; nonce: nu
 
             {hasWhatsapp && (
               <Reveal delay={0.11}>
-                <a href={whatsappHref()} target="_blank" rel="noopener noreferrer" className="group flex items-center gap-4 rounded-2xl border border-white/[0.09] bg-white/[0.035] p-5 transition-all duration-400 hover:-translate-y-1 hover:border-success/50">
+                <a href={whatsappHref()} target="_blank" rel="noopener noreferrer" onClick={() => trackEvent("whatsapp_click", { placement: "contact" })} className="group flex items-center gap-4 rounded-2xl border border-white/[0.09] bg-white/[0.035] p-5 transition-all duration-400 hover:-translate-y-1 hover:border-success/50">
                   <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl border border-success/30 bg-success/10 text-success">
                     <WhatsappGlyph className="h-5 w-5" />
                   </span>
@@ -122,6 +124,7 @@ export function Contact({ prefill }: { prefill: { topic: RequestTopic; nonce: nu
                 href={c.instagramUrl}
                 target="_blank"
                 rel="noopener noreferrer"
+                onClick={() => trackEvent("instagram_click", { placement: "contact" })}
                 className="group flex items-center gap-4 rounded-2xl border border-white/[0.09] bg-white/[0.035] p-5 transition-all duration-400 hover:-translate-y-1 hover:border-gold-500/45"
               >
                 <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl border border-white/12 bg-white/[0.05] text-mist-100">
@@ -160,6 +163,7 @@ export function Contact({ prefill }: { prefill: { topic: RequestTopic; nonce: nu
                 href={c.mapsUrl}
                 target="_blank"
                 rel="noopener noreferrer"
+                onClick={() => trackEvent("maps_click", { placement: "contact" })}
                 className="group flex items-center gap-4 rounded-2xl border border-white/[0.09] bg-white/[0.035] p-5 transition-all duration-400 hover:-translate-y-1 hover:border-gold-500/45"
               >
                 <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl border border-white/12 bg-white/[0.05] text-mist-100">

@@ -3,9 +3,17 @@ import { PortraitPlate } from "./PortraitPlate";
 import { InstagramGlyph, WhatsappGlyph } from "@/components/ui/BrandIcon";
 import { hasPhone, hasWhatsapp, siteConfig, telHref, toFa, whatsappHref } from "@/config/site";
 import { scrollToSection } from "@/hooks/useSiteHooks";
+import { trackEvent, type TrackEvent } from "@/lib/track";
 import { expertise } from "@/data/content";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
+
+const QUICK_EVENTS: Record<string, TrackEvent> = {
+  map: "maps_click",
+  tel: "call_click",
+  wa: "whatsapp_click",
+  tg: "telegram_click",
+};
 
 const fade = {
   hidden: { opacity: 0, y: 24 },
@@ -180,6 +188,10 @@ export function Hero() {
                   <a
                     href={c.href}
                     {...(c.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                    onClick={() => {
+                      const event = QUICK_EVENTS[c.key];
+                      if (event) trackEvent(event, { placement: "hero" });
+                    }}
                     aria-label={c.label}
                     title={c.label}
                     className={
@@ -243,6 +255,7 @@ export function Hero() {
               href={siteConfig.contact.instagramDmUrl}
               target="_blank"
               rel="noopener noreferrer"
+              onClick={() => trackEvent("instagram_click", { placement: "hero" })}
               className="btn btn-navy !px-4"
               aria-label="ارسال دایرکت در اینستاگرام"
             >

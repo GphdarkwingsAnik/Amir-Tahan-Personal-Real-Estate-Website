@@ -14,6 +14,7 @@ import {
 } from "@/config/site";
 import { scrollToSection } from "@/hooks/useSiteHooks";
 import { isValuationRoute, sectionHref, VALUATION_PATH } from "@/utils/routes";
+import { trackEvent } from "@/lib/track";
 
 export function Footer() {
   const c = siteConfig.contact;
@@ -48,6 +49,7 @@ export function Footer() {
                 href={c.instagramUrl}
                 target="_blank"
                 rel="noopener noreferrer"
+                onClick={() => trackEvent("instagram_click", { placement: "footer" })}
                 aria-label="صفحه اینستاگرام امیر طهان"
                 className="grid h-11 w-11 place-items-center rounded-xl border border-white/10 bg-white/[0.04] text-mist-100 transition-all duration-300 hover:-translate-y-1 hover:border-gold-500/50 hover:text-gold-500"
               >
@@ -58,6 +60,7 @@ export function Footer() {
                   href={whatsappHref()}
                   target="_blank"
                   rel="noopener noreferrer"
+                  onClick={() => trackEvent("whatsapp_click", { placement: "footer" })}
                   aria-label="واتساپ امیر طهان"
                   className="grid h-11 w-11 place-items-center rounded-xl border border-white/10 bg-white/[0.04] text-mist-100 transition-all duration-300 hover:-translate-y-1 hover:border-success/50 hover:text-success"
                 >
@@ -67,6 +70,7 @@ export function Footer() {
               {hasPhone && (
                 <a
                   href={telHref}
+                  onClick={() => trackEvent("call_click", { placement: "footer" })}
                   aria-label="تماس تلفنی با امیر طهان"
                   className="grid h-11 w-11 place-items-center rounded-xl border border-white/10 bg-white/[0.04] text-mist-100 transition-all duration-300 hover:-translate-y-1 hover:border-gold-500/50 hover:text-gold-500"
                 >
@@ -113,6 +117,7 @@ export function Footer() {
                 <a
                   href={VALUATION_PATH}
                   aria-current={isTool ? "page" : undefined}
+                  onClick={() => trackEvent("cta_valuation", { placement: "footer" })}
                   className="group inline-flex items-center gap-2 text-[13.5px] font-semibold text-gold-400 transition-colors hover:text-gold-300"
                 >
                   <span className="h-px w-0 bg-gold-500 transition-all duration-300 group-hover:w-4" />
@@ -155,6 +160,7 @@ export function Footer() {
                   href={c.instagramDmUrl}
                   target="_blank"
                   rel="noopener noreferrer"
+                  onClick={() => trackEvent("instagram_click", { placement: "footer" })}
                   className="transition-colors hover:text-gold-500"
                 >
                   دایرکت اینستاگرام
@@ -165,7 +171,12 @@ export function Footer() {
               </li>
               {hasPhone && (
                 <li>
-                  <a href={telHref} className="font-display transition-colors hover:text-gold-500" dir="ltr">
+                  <a
+                    href={telHref}
+                    onClick={() => trackEvent("call_click", { placement: "footer" })}
+                    className="font-display transition-colors hover:text-gold-500"
+                    dir="ltr"
+                  >
                     {c.phone}
                   </a>
                 </li>
@@ -182,6 +193,7 @@ export function Footer() {
                   href={c.mapsUrl}
                   target="_blank"
                   rel="noopener noreferrer"
+                  onClick={() => trackEvent("maps_click", { placement: "footer" })}
                   className="transition-colors hover:text-gold-500"
                 >
                   {c.areaFa}
@@ -201,6 +213,7 @@ export function Footer() {
             </a>
             <a
               href={VALUATION_PATH}
+              onClick={() => trackEvent("cta_valuation", { placement: "footer" })}
               className="btn btn-navy mt-2 w-full !py-3 !text-[12.5px]"
             >
               برآورد قیمت ملک

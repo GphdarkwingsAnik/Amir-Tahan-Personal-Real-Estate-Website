@@ -1,11 +1,22 @@
 import { useEffect, useRef, useState } from "react";
+import type { ReactNode } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { InstagramGlyph, WhatsappGlyph } from "@/components/ui/BrandIcon";
 import { hasPhone, hasWhatsapp, siteConfig, telHref, whatsappHref } from "@/config/site";
 import { scrollToSection, useInView, useScrolled } from "@/hooks/useSiteHooks";
+import { trackEvent, type TrackEvent } from "@/lib/track";
 import { cn } from "@/utils/cn";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
+
+type Action = {
+  key: string;
+  label: string;
+  href: string;
+  external: boolean;
+  icon: ReactNode;
+  event: TrackEvent;
+};
 
 export function FloatingContact() {
   const [open, setOpen] = useState(false);
@@ -29,45 +40,49 @@ export function FloatingContact() {
 
   const visible = scrolled && !contactVisible;
 
-  const actions = [
+  const actions: Action[] = [
     {
       key: "dm",
       label: "دایرکت اینستاگرام",
       href: siteConfig.contact.instagramDmUrl,
       external: true,
       icon: <InstagramGlyph className="h-4.5 w-4.5" />,
+      event: "instagram_click",
     },
     ...(hasWhatsapp
-      ? [
+      ? ([
           {
             key: "wa",
             label: "واتساپ",
             href: whatsappHref(),
             external: true,
             icon: <WhatsappGlyph className="h-4.5 w-4.5" />,
+            event: "whatsapp_click",
           },
-        ]
+        ] satisfies Action[])
       : []),
     ...(hasPhone
-      ? [
+      ? ([
           {
             key: "tel",
             label: "تماس تلفنی",
             href: telHref,
             external: false,
+            event: "call_click",
             icon: (
               <svg viewBox="0 0 24 24" className="h-4.5 w-4.5" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="M6.5 3.5h3l1.5 4-2 1.5a12 12 0 006 6l1.5-2 4 1.5v3a2 2 0 01-2.2 2A16.5 16.5 0 014.5 5.7 2 2 0 016.5 3.5z" />
               </svg>
             ),
           },
-        ]
+        ] satisfies Action[])
       : []),
     {
       key: "profile",
       label: "صفحه اینستاگرام",
       href: siteConfig.contact.instagramUrl,
       external: true,
+      event: "instagram_click",
       icon: (
         <svg viewBox="0 0 24 24" className="h-4.5 w-4.5" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <path d="M14 4h6v6M20 4l-8.5 8.5" />
@@ -109,7 +124,10 @@ export function FloatingContact() {
                     <a
                       href={a.href}
                       {...(a.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                      onClick={() => setOpen(false)}
+                      onClick={() => {
+                        trackEvent(a.event, { placement: "floating" });
+                        setOpen(false);
+                      }}
                       className="flex items-center gap-2.5 rounded-full border border-white/12 bg-navy-950/92 py-2.5 pr-3 pl-4 text-[13px] font-semibold text-mist-100 shadow-[0_18px_40px_-22px_rgba(0,0,0,1)] backdrop-blur transition-colors hover:border-gold-500/55 hover:text-gold-400"
                     >
                       <span className="text-gold-500">{a.icon}</span>

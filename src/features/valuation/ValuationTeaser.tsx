@@ -1,5 +1,6 @@
 import { motion, useReducedMotion } from "framer-motion";
 import { VALUATION_PATH } from "@/utils/routes";
+import { trackEvent } from "@/lib/track";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -64,7 +65,11 @@ export function ValuationTeaser() {
               </ul>
 
               <div className="mt-7 flex flex-wrap items-center gap-3">
-                <a href={VALUATION_PATH} className="btn btn-gold">
+                <a
+                  href={VALUATION_PATH}
+                  onClick={() => trackEvent("cta_valuation", { placement: "teaser" })}
+                  className="btn btn-gold"
+                >
                   شروع برآورد قیمت
                   <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <path d="M19 12H5M11 18l-6-6 6-6" />

@@ -1,4 +1,5 @@
-import { lazy, Suspense, useCallback, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useState } from "react";
+import { trackPageview } from "@/lib/track";
 import { Header } from "@/components/Header/Header";
 import { Hero, KeywordTicker } from "@/components/Hero/Hero";
 import { About } from "@/components/About/About";
@@ -21,6 +22,10 @@ const ValuationPage = lazy(() =>
 );
 
 export default function App() {
+  useEffect(() => {
+    trackPageview();
+  }, []);
+
   if (!isValuationRoute()) return <HomePage />;
   return (
     <Suspense

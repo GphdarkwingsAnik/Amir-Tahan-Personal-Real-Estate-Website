@@ -1,0 +1,22 @@
+# فایل‌های محرمانهٔ بک‌اند نباید مستقیم از مرورگر قابل خواندن باشند.
+<IfModule mod_authz_core.c>
+  <FilesMatch "^(config|config\.sample|lib)\.php$">
+    Require all denied
+  </FilesMatch>
+</IfModule>
+<IfModule !mod_authz_core.c>
+  <FilesMatch "^(config|config\.sample|lib)\.php$">
+    Deny from all
+  </FilesMatch>
+</IfModule>
+
+# پوشهٔ داده (SQLite) و فایل‌های CSV سرنخ‌ها
+<IfModule mod_authz_core.c>
+  <IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^data/ - [F,L]
+    RewriteRule ^leads/ - [F,L]
+  </IfModule>
+</IfModule>
+
+Options -Indexes

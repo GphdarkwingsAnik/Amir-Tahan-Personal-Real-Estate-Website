@@ -15,6 +15,7 @@ import {
 } from "@/config/site";
 import { useCopy } from "@/hooks/useSiteHooks";
 import { InstagramGlyph, WhatsappGlyph } from "@/components/ui/BrandIcon";
+import { trackEvent } from "@/lib/track";
 import { cn } from "@/utils/cn";
 
 const DRAFT_KEY = "at-consult-draft-v1";
@@ -153,6 +154,7 @@ export function RequestComposer({ prefill }: { prefill: { topic: RequestTopic; n
       flash("لطفاً موارد مشخص‌شده را کامل کنید.");
       return;
     }
+    trackEvent("request_submit", { placement: "contact", method: "instagram" });
     await copy(message);
     window.open(siteConfig.contact.instagramDmUrl, "_blank", "noopener,noreferrer");
     setSent(true);

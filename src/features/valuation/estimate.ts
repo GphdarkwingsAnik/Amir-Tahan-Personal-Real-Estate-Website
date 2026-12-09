@@ -19,6 +19,7 @@ export interface ValuationForm {
   storage: boolean;
   balcony: boolean;
   lighting: Lighting;
+  phone: string;
 }
 
 export interface AppliedFactor {

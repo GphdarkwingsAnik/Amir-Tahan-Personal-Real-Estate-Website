@@ -13,6 +13,7 @@ import {
 } from "@/config/site";
 import { useCopy } from "@/hooks/useSiteHooks";
 import { VALUATION_PATH } from "@/utils/routes";
+import { trackEvent } from "@/lib/track";
 import { ValuationWizard } from "./ValuationWizard";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
@@ -30,6 +31,7 @@ export function ValuationPage() {
   const [shareCopied, setShareCopied] = useState(false);
 
   const shareLink = async () => {
+    trackEvent("copy_link", { placement: "aside", method: "share" });
     let ok = false;
     if (navigator.share) {
       try {
@@ -187,6 +189,7 @@ export function ValuationPage() {
                       href={whatsappHref("سلام، دربارهٔ برآورد قیمت ملک سؤال داشتم.")}
                       target="_blank"
                       rel="noopener noreferrer"
+                      onClick={() => trackEvent("whatsapp_click", { placement: "aside" })}
                       className="btn btn-gold !py-2.5 !text-[12.5px]"
                     >
                       <WhatsappGlyph className="h-4 w-4" />
@@ -195,7 +198,11 @@ export function ValuationPage() {
                   )}
                   <div className="grid grid-cols-2 gap-2">
                     {hasPhone && (
-                      <a href={telHref} className="btn btn-navy !py-2.5 !text-[12px]">
+                      <a
+                        href={telHref}
+                        onClick={() => trackEvent("call_click", { placement: "aside" })}
+                        className="btn btn-navy !py-2.5 !text-[12px]"
+                      >
                         تماس تلفنی
                       </a>
                     )}
@@ -203,6 +210,7 @@ export function ValuationPage() {
                       href={siteConfig.contact.instagramDmUrl}
                       target="_blank"
                       rel="noopener noreferrer"
+                      onClick={() => trackEvent("instagram_click", { placement: "aside", method: "dm" })}
                       className="btn btn-navy !py-2.5 !text-[12px]"
                     >
                       <InstagramGlyph className="h-4 w-4 text-gold-500" />
@@ -241,7 +249,8 @@ export function ValuationPage() {
           <p className="mx-auto mt-8 max-w-3xl rounded-xl border border-white/[0.07] bg-white/[0.02] px-4 py-3 text-center text-[11px] leading-[2] text-mist-400/85">
             نرخ‌های پایه بر اساس میانگین قیمت هر متر مربع آگهی‌های آذر ۱۴۰۵ محله‌های قاسم‌آباد
             (تیندکس، کیلید و دیوار) تنظیم شده‌اند و ممکن است با معاملات همان روز اختلاف داشته
-            باشند. این ابزار سند ارزیابی رسمی نیست.
+            باشند. شماره تماس شما فقط برای پیگیری همین برآورد استفاده می‌شود. این ابزار سند
+            ارزیابی رسمی نیست.
           </p>
         </section>
       </main>

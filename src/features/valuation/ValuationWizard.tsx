@@ -26,8 +26,10 @@ import {
   type ValuationForm,
   type ValuationResult,
 } from "./estimate";
+import { isValidMobile, normalizeMobile, submitLead } from "./leads";
+import { trackEvent } from "@/lib/track";
 
-const DRAFT_KEY = "at-valuation-draft-v2";
+const DRAFT_KEY = "at-valuation-draft-v3";
 const EASE = [0.22, 1, 0.36, 1] as const;
 const TOTAL_STEPS = 5;
 
@@ -45,22 +47,24 @@ interface WizardState {
   storage: boolean;
   balcony: boolean;
   lighting: Lighting;
+  phone: string;
 }
 
 const emptyState: WizardState = {
   areaId: qasemabad.id,
   neighborhood: "",
-  areaSqm: "85",
+  areaSqm: "",
   constructionYear: "",
-  bedrooms: "2",
-  floor: "0",
-  unitsPerFloor: "2",
+  bedrooms: "",
+  floor: "",
+  unitsPerFloor: "",
   deed: "owned",
   parking: "normal",
   elevator: true,
   storage: true,
   balcony: true,
   lighting: "direct",
+  phone: "",
 };
 
 const steps = [
@@ -108,6 +112,10 @@ function sanitizeNumeric(value: string, allowNegative = false): string {
   return negative && digits ? `-${digits}` : digits;
 }
 
+function sanitizePhone(value: string): string {
+  return toEnDigits(value).replace(/[^\d]/g, "").slice(0, 11);
+}
+
 function validateNumeric(
   value: string,
   min: number,
@@ -145,6 +153,7 @@ export function ValuationWizard() {
       mounted.current = true;
       return;
     }
+    trackEvent("wizard_step", { step });
     headingRef.current?.focus({ preventScroll: true });
     const timer = window.setTimeout(() => {
       cardRef.current?.scrollIntoView({
@@ -196,10 +205,15 @@ export function ValuationWizard() {
       next.bedrooms = validateNumeric(state.bedrooms, 0, 20, "خواب") ?? "";
       next.floor = validateNumeric(state.floor, -1, 100, "طبقه") ?? "";
       next.unitsPerFloor = validateNumeric(state.unitsPerFloor, 1, 20, "واحد") ?? "";
-      Object.keys(next).forEach((key) => {
-        if (!next[key]) delete next[key];
-      });
     }
+    if (target >= 5) {
+      if (!isValidMobile(state.phone)) {
+        next.phone = "شماره موبایل معتبر وارد کنید؛ مثلاً ۰۹۱۲۳۴۵۶۷۸۹.";
+      }
+    }
+    Object.keys(next).forEach((key) => {
+      if (!next[key]) delete next[key];
+    });
     return next;
   };
 
@@ -219,7 +233,13 @@ export function ValuationWizard() {
     const found = validateStep(TOTAL_STEPS);
     setErrors(found);
     if (Object.keys(found).length) {
-      const firstStep = found.areaId || found.neighborhood ? 1 : found.constructionYear ? 2 : 3;
+      const firstStep = found.areaId || found.neighborhood
+        ? 1
+        : found.constructionYear
+          ? 2
+          : found.phone
+            ? 5
+            : 3;
       setStep(firstStep);
       return;
     }
@@ -237,6 +257,7 @@ export function ValuationWizard() {
       storage: state.storage,
       balcony: state.balcony,
       lighting: state.lighting,
+      phone: normalizeMobile(state.phone),
     };
     const data = estimateValuation(form);
     if (!data) {
@@ -244,6 +265,20 @@ export function ValuationWizard() {
       setStep(1);
       return;
     }
+    submitLead({
+      phone: form.phone,
+      area: data.areaLabel,
+      neighborhood: data.neighborhood,
+      estimate: data.estimate,
+      summary: [
+        `${data.areaLabel}، ${data.neighborhood}`,
+        `${toFa(form.areaSqm)} متر`,
+        `سال ${toFa(form.constructionYear)}`,
+        `${toFa(form.bedrooms)} خواب`,
+        `طبقه ${form.floor === "-1" ? "زیرهمکف" : toFa(form.floor)}`,
+        `برآورد ${toFa(Math.round(data.estimate).toLocaleString("en-US"))} تومان`,
+      ].join(" | "),
+    });
     setResult({ data, form });
   };
 
@@ -264,6 +299,7 @@ export function ValuationWizard() {
   };
 
   const onMapSelect = (area: ValuationArea, hood: Neighborhood, point: Vec2) => {
+    trackEvent("hood_select", { hood: hood.name, area: area.label });
     setMapPoint(point);
     patch("areaId", area.id);
     patch("neighborhood", hood.name);
@@ -379,7 +415,7 @@ export function ValuationWizard() {
               {step === 2 && "سن بنا یکی از مؤثرترین عوامل در برآورد قیمت است؛ نزدیک‌ترین سال را انتخاب کنید."}
               {step === 3 && "متراژ مفید، تعداد خواب و موقعیت واحد در ساختمان را وارد کنید."}
               {step === 4 && "این موارد بر ارزش‌گذاری ملک اثر می‌گذارند؛ اگر امکانی وجود ندارد، تیک آن را بردارید."}
-              {step === 5 && "اطلاعات را بررسی کنید؛ در صورت نیاز هر بخش را ویرایش کنید."}
+              {step === 5 && "اطلاعات را بررسی کنید و شماره تماس خود را وارد کنید."}
             </p>
 
             <div className="mt-6">
@@ -628,10 +664,41 @@ export function ValuationWizard() {
               )}
 
               {step === 5 && (
-                <Summary
-                  state={state}
-                  onEdit={(target) => setStep(target)}
-                />
+                <div className="space-y-4">
+                  <div className="rounded-2xl border border-white/[0.08] bg-navy-950/45 p-4 sm:p-5">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <FieldLabel htmlFor="val-phone">شماره تماس شما</FieldLabel>
+                      <span className="text-[10.5px] text-mist-500">برای پیگیری نتیجه</span>
+                    </div>
+                    <div className="mt-2.5 flex items-stretch overflow-hidden rounded-xl border border-white/12 bg-navy-950/55 focus-within:border-gold-500/70">
+                      <span className="grid w-11 shrink-0 place-items-center text-gold-500/80">
+                        <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                          <path d="M6.5 3h3l1.5 5-2 1.5a12 12 0 005.5 5.5l1.5-2 5 1.5v3a2 2 0 01-2 2A16 16 0 014.5 5a2 2 0 012-2z" />
+                        </svg>
+                      </span>
+                      <input
+                        id="val-phone"
+                        type="tel"
+                        inputMode="tel"
+                        dir="ltr"
+                        autoComplete="tel"
+                        placeholder="۰۹۱۲۳۴۵۶۷۸۹"
+                        className="min-w-0 flex-1 border-0 bg-transparent py-3 text-center font-display text-[15px] font-semibold tracking-[0.06em] text-white outline-none placeholder:text-mist-500/60"
+                        value={toFa(state.phone)}
+                        aria-invalid={Boolean(errors.phone)}
+                        onChange={(event) => patch("phone", sanitizePhone(event.target.value))}
+                      />
+                    </div>
+                    <FieldError msg={errors.phone} />
+                    <p className="mt-2 text-[10.5px] leading-[1.9] text-mist-500">
+                      فقط برای تماس کارشناس دربارهٔ همین برآورد استفاده می‌شود.
+                    </p>
+                  </div>
+                  <Summary
+                    state={state}
+                    onEdit={(target) => setStep(target)}
+                  />
+                </div>
               )}
             </div>
           </motion.div>
@@ -709,6 +776,11 @@ function Summary({ state, onEdit }: { state: WizardState; onEdit: (step: number)
         ["نورگیری", state.lighting === "direct" ? "نور مستقیم" : "نور از پاسیو"],
       ],
     },
+    {
+      title: "تماس با شما",
+      step: 5,
+      rows: [["شماره تماس", state.phone ? toFa(normalizeMobile(state.phone)) : "—"]],
+    },
   ];
 
   return (
@@ -717,13 +789,15 @@ function Summary({ state, onEdit }: { state: WizardState; onEdit: (step: number)
         <div key={group.title} className="rounded-2xl border border-white/[0.08] bg-navy-950/45 p-4">
           <div className="flex items-center justify-between gap-2">
             <h4 className="text-[12.5px] font-bold text-gold-300">{group.title}</h4>
-            <button
-              type="button"
-              onClick={() => onEdit(group.step)}
-              className="text-[11px] text-mist-400 underline-offset-4 transition-colors hover:text-gold-400 hover:underline"
-            >
-              ویرایش
-            </button>
+            {group.step !== 5 && (
+              <button
+                type="button"
+                onClick={() => onEdit(group.step)}
+                className="text-[11px] text-mist-400 underline-offset-4 transition-colors hover:text-gold-400 hover:underline"
+              >
+                ویرایش
+              </button>
+            )}
           </div>
           <dl className="mt-3 space-y-2.5">
             {group.rows.map(([label, value]) => (
@@ -792,7 +866,7 @@ function NumberField({
           inputMode="numeric"
           dir="ltr"
           className="min-w-0 flex-1 border-0 bg-transparent py-3 text-center font-display text-[15px] font-semibold text-white outline-none"
-          value={value}
+          value={toFa(value)}
           aria-invalid={Boolean(error)}
           onChange={(event) => onChange(sanitizeNumeric(event.target.value, allowNegative))}
         />

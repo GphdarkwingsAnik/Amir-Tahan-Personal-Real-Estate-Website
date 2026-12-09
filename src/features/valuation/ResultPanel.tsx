@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
-import { siteConfig, whatsappHref } from "@/config/site";
+import { siteConfig, toFa, whatsappHref } from "@/config/site";
 import { useCopy } from "@/hooks/useSiteHooks";
 import { InstagramGlyph, WhatsappGlyph } from "@/components/ui/BrandIcon";
 import { getArea } from "./areas";
+import { normalizeMobile } from "./leads";
 import {
   deedOptions,
   formatCompactToman,
@@ -15,6 +16,7 @@ import {
   type ValuationResult,
 } from "./estimate";
 import { cn } from "@/utils/cn";
+import { trackEvent } from "@/lib/track";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -60,6 +62,7 @@ function buildSummary(form: ValuationForm, result: ValuationResult): string {
     "برآورد قیمت ملک — وب‌سایت امیر طهان",
     "————————————",
     `محدوده: ${location}`,
+    `شماره تماس: ${toFa(normalizeMobile(form.phone))}`,
     `نوع ملک: آپارتمان`,
     `متراژ مفید: ${formatNumber(Number(form.areaSqm))} متر مربع`,
     `سال ساخت: ${formatNumber(Number(form.constructionYear))}`,
@@ -93,6 +96,7 @@ export function ResultPanel({ form, result, onRecalculate }: ResultPanelProps) {
   };
 
   const shareTool = async () => {
+    trackEvent("copy_link", { placement: "result", method: "share" });
     const data = {
       title: "برآوردگر قیمت ملک — امیر طهان",
       text: "قیمت ملک خود در قاسم‌آباد مشهد را با نقشهٔ محله‌ها برآورد کنید.",
@@ -113,6 +117,7 @@ export function ResultPanel({ form, result, onRecalculate }: ResultPanelProps) {
   };
 
   const openInstagram = async () => {
+    trackEvent("instagram_click", { placement: "result", method: "dm" });
     await copy(summary);
     window.open(siteConfig.contact.instagramDmUrl, "_blank", "noopener,noreferrer");
   };
@@ -208,6 +213,7 @@ export function ResultPanel({ form, result, onRecalculate }: ResultPanelProps) {
             href={whatsappHref(summary)}
             target="_blank"
             rel="noopener noreferrer"
+            onClick={() => trackEvent("whatsapp_click", { placement: "result" })}
             className="btn btn-gold grow sm:grow-0"
           >
             <WhatsappGlyph className="h-4.5 w-4.5" />
@@ -216,6 +222,7 @@ export function ResultPanel({ form, result, onRecalculate }: ResultPanelProps) {
           <button
             type="button"
             onClick={async () => {
+              trackEvent("copy_summary", { placement: "result" });
               const ok = await copy(summary);
               flash(ok ? "خلاصه برآورد کپی شد." : "کپی خودکار ممکن نشد؛ متن را دستی انتخاب کنید.");
             }}
@@ -232,7 +239,10 @@ export function ResultPanel({ form, result, onRecalculate }: ResultPanelProps) {
         <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-[12px] text-mist-400">
           <button
             type="button"
-            onClick={onRecalculate}
+            onClick={() => {
+              trackEvent("recalculate", { placement: "result" });
+              onRecalculate();
+            }}
             className="inline-flex items-center gap-1.5 text-mist-300 transition-colors hover:text-gold-400"
           >
             <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

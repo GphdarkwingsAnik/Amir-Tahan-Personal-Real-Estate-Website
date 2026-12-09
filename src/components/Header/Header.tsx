@@ -5,6 +5,7 @@ import { InstagramGlyph } from "@/components/ui/BrandIcon";
 import { navSections, siteConfig, hasPhone, telHref } from "@/config/site";
 import { scrollToSection, useScrollSpy, useScrolled } from "@/hooks/useSiteHooks";
 import { isValuationRoute, sectionHref, VALUATION_PATH } from "@/utils/routes";
+import { trackEvent } from "@/lib/track";
 import { cn } from "@/utils/cn";
 
 const ids = navSections.map((s) => s.id);
@@ -100,6 +101,7 @@ export function Header() {
             <a
               href={VALUATION_PATH}
               aria-current={isTool ? "page" : undefined}
+              onClick={() => trackEvent("cta_valuation", { placement: "header" })}
               className={cn(
                 "hidden items-center gap-2 rounded-xl border px-3.5 py-2.5 text-[12.5px] font-semibold transition-colors md:inline-flex",
                 isTool
@@ -115,6 +117,7 @@ export function Header() {
             {hasPhone && (
               <a
                 href={telHref}
+                onClick={() => trackEvent("call_click", { placement: "header" })}
                 className="hidden rounded-xl border border-white/12 px-4 py-2.5 text-[13px] font-semibold text-mist-100 transition-colors hover:border-gold-500/50 hover:text-gold-400 xl:inline-flex"
                 dir="ltr"
               >
@@ -250,6 +253,7 @@ export function Header() {
               >
                 <a
                   href={VALUATION_PATH}
+                  onClick={() => trackEvent("cta_valuation", { placement: "header-menu" })}
                   className="flex items-center justify-between gap-3 rounded-2xl border border-gold-500/35 bg-gold-500/[0.07] px-4 py-3.5"
                 >
                   <span>
@@ -278,13 +282,18 @@ export function Header() {
                     href={siteConfig.contact.instagramDmUrl}
                     target="_blank"
                     rel="noopener noreferrer"
+                    onClick={() => trackEvent("instagram_click", { placement: "header-menu" })}
                     className="btn btn-navy w-full !text-[14px]"
                   >
                     <InstagramGlyph className="h-4.5 w-4.5" />
                     دایرکت
                   </a>
                   {hasPhone ? (
-                    <a href={telHref} className="btn btn-navy w-full !text-[14px]">
+                    <a
+                      href={telHref}
+                      onClick={() => trackEvent("call_click", { placement: "header-menu" })}
+                      className="btn btn-navy w-full !text-[14px]"
+                    >
                       تماس تلفنی
                     </a>
                   ) : (
