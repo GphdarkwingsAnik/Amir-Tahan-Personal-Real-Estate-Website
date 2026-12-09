@@ -161,6 +161,7 @@ function admin_event_label_tg(string $name): string
 {
     static $map = [
         'cta_valuation' => 'کلیک «برآورد قیمت»',
+        'cta_rental' => 'کلیک «رهن و اجاره»',
         'whatsapp_click' => 'کلیک واتساپ',
         'call_click' => 'کلیک تماس',
         'instagram_click' => 'کلیک اینستاگرام',

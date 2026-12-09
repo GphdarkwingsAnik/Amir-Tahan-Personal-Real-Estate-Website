@@ -1,6 +1,9 @@
 import { toEnDigits } from "@/config/site";
 
+export type LeadTool = "valuation" | "rental";
+
 export interface LeadPayload {
+  tool?: LeadTool;
   phone: string;
   area: string;
   neighborhood: string;
@@ -8,7 +11,7 @@ export interface LeadPayload {
   summary: string;
 }
 
-const LOCAL_KEY = "at-valuation-leads-v1";
+const LOCAL_KEY = "at-tool-leads-v1";
 const LOCAL_LIMIT = 20;
 
 export function normalizeMobile(value: string): string {
@@ -37,7 +40,11 @@ function rememberLead(payload: LeadPayload) {
 export function submitLead(payload: LeadPayload) {
   rememberLead(payload);
   try {
-    const body = JSON.stringify({ ...payload, website: "" });
+    const body = JSON.stringify({
+      ...payload,
+      tool: payload.tool ?? "valuation",
+      website: "",
+    });
     void fetch("/api/lead.php", {
       method: "POST",
       headers: { "Content-Type": "application/json" },

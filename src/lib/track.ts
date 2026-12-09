@@ -4,6 +4,7 @@
  */
 export type TrackEvent =
   | "cta_valuation"
+  | "cta_rental"
   | "whatsapp_click"
   | "call_click"
   | "instagram_click"
@@ -17,7 +18,12 @@ export type TrackEvent =
   | "lead_submit"
   | "request_submit";
 
-export type TrackMeta = Partial<Record<"step" | "placement" | "hood" | "area" | "source" | "method", string | number | boolean>>;
+export type TrackMeta = Partial<
+  Record<
+    "step" | "placement" | "hood" | "area" | "source" | "method" | "tool",
+    string | number | boolean
+  >
+>;
 
 const ENDPOINT = "/api/track.php";
 const SKIP =
@@ -53,6 +59,7 @@ export function trackPageview(): void {
   let page = window.location.pathname.replace(/\/+$/, "");
   if (page === "") page = "/";
   if (page === "/arzyabi") page = "/arzyabi/";
+  if (page === "/ejare") page = "/ejare/";
   if (page === lastView) return;
   lastView = page;
   send({

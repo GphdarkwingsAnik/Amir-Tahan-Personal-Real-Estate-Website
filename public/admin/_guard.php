@@ -126,6 +126,7 @@ function admin_event_label(string $name): string
     static $map = [
         'pageview' => 'بازدید صفحه',
         'cta_valuation' => 'کلیک «برآورد قیمت»',
+        'cta_rental' => 'کلیک «رهن و اجاره»',
         'whatsapp_click' => 'کلیک واتساپ',
         'call_click' => 'کلیک تماس تلفنی',
         'instagram_click' => 'کلیک اینستاگرام',
@@ -133,7 +134,7 @@ function admin_event_label(string $name): string
         'maps_click' => 'کلیک لوکیشن',
         'copy_link' => 'کپی لینک ابزار',
         'copy_summary' => 'کپی خلاصهٔ برآورد',
-        'recalculate' => 'برآورد دوباره',
+        'recalculate' => 'محاسبهٔ دوباره',
         'wizard_step' => 'ورود به مرحلهٔ ارزیابی',
         'hood_select' => 'انتخاب محله روی نقشه',
         'lead_submit' => 'ثبت سرنخ (شماره تماس)',
@@ -150,6 +151,9 @@ function admin_page_label(string $page): string
     }
     if (strpos($page, '/arzyabi') === 0) {
         return 'ابزار برآورد قیمت';
+    }
+    if (strpos($page, '/ejare') === 0) {
+        return 'ابزار رهن و اجاره';
     }
     return $page;
 }

@@ -26,7 +26,7 @@ import {
   type ValuationForm,
   type ValuationResult,
 } from "./estimate";
-import { isValidMobile, normalizeMobile, submitLead } from "./leads";
+import { isValidMobile, normalizeMobile, submitLead } from "@/lib/leads";
 import { trackEvent } from "@/lib/track";
 
 const DRAFT_KEY = "at-valuation-draft-v3";

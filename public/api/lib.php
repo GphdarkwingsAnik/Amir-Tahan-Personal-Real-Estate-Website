@@ -18,6 +18,7 @@ function at_event_names(): array
 {
     return [
         'cta_valuation',
+        'cta_rental',
         'whatsapp_click',
         'call_click',
         'instagram_click',

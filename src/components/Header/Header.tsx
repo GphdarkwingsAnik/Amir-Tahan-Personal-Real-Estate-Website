@@ -4,7 +4,13 @@ import { Logo } from "@/components/brand/Logo";
 import { InstagramGlyph } from "@/components/ui/BrandIcon";
 import { navSections, siteConfig, hasPhone, telHref } from "@/config/site";
 import { scrollToSection, useScrollSpy, useScrolled } from "@/hooks/useSiteHooks";
-import { isValuationRoute, sectionHref, VALUATION_PATH } from "@/utils/routes";
+import {
+  isRentalRoute,
+  isValuationRoute,
+  sectionHref,
+  RENTAL_PATH,
+  VALUATION_PATH,
+} from "@/utils/routes";
 import { trackEvent } from "@/lib/track";
 import { cn } from "@/utils/cn";
 
@@ -15,7 +21,9 @@ const EASE = [0.22, 1, 0.36, 1] as const;
 export function Header() {
   const [open, setOpen] = useState(false);
   const scrolled = useScrolled(30);
-  const isTool = isValuationRoute();
+  const isValuation = isValuationRoute();
+  const isRental = isRentalRoute();
+  const isTool = isValuation || isRental;
   const active = useScrollSpy(isTool ? EMPTY_IDS : ids);
   const { scrollYProgress } = useScroll();
   const progress = useSpring(scrollYProgress, { stiffness: 140, damping: 26, mass: 0.3 });
@@ -98,22 +106,41 @@ export function Header() {
           </nav>
 
           <div className="flex items-center gap-2.5">
-            <a
-              href={VALUATION_PATH}
-              aria-current={isTool ? "page" : undefined}
-              onClick={() => trackEvent("cta_valuation", { placement: "header" })}
-              className={cn(
-                "hidden items-center gap-2 rounded-xl border px-3.5 py-2.5 text-[12.5px] font-semibold transition-colors md:inline-flex",
-                isTool
-                  ? "border-gold-500/55 bg-gold-500/10 text-gold-300"
-                  : "border-white/12 text-mist-100 hover:border-gold-500/50 hover:text-gold-400",
-              )}
-            >
-              <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="M4 19V9M10 19V5M16 19v-7M22 19H2" />
-              </svg>
-              برآورد قیمت
-            </a>
+            <div className="hidden items-center gap-2 md:flex">
+              <a
+                href={VALUATION_PATH}
+                aria-current={isValuation ? "page" : undefined}
+                onClick={() => trackEvent("cta_valuation", { placement: "header" })}
+                className={cn(
+                  "inline-flex items-center gap-2 rounded-xl border px-3.5 py-2.5 text-[12.5px] font-semibold transition-colors",
+                  isValuation
+                    ? "border-gold-500/55 bg-gold-500/10 text-gold-300"
+                    : "border-white/12 text-mist-100 hover:border-gold-500/50 hover:text-gold-400",
+                )}
+              >
+                <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M4 19V9M10 19V5M16 19v-7M22 19H2" />
+                </svg>
+                برآورد قیمت
+              </a>
+              <a
+                href={RENTAL_PATH}
+                aria-current={isRental ? "page" : undefined}
+                onClick={() => trackEvent("cta_rental", { placement: "header" })}
+                className={cn(
+                  "inline-flex items-center gap-2 rounded-xl border px-3.5 py-2.5 text-[12.5px] font-semibold transition-colors",
+                  isRental
+                    ? "border-gold-500/55 bg-gold-500/10 text-gold-300"
+                    : "border-white/12 text-mist-100 hover:border-gold-500/50 hover:text-gold-400",
+                )}
+              >
+                <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <circle cx="8.5" cy="8.5" r="4.5" />
+                  <path d="M11.8 11.8L21 21M17.5 17.5l2-2M14.5 14.5l2-2" />
+                </svg>
+                رهن و اجاره
+              </a>
+            </div>
             {hasPhone && (
               <a
                 href={telHref}
@@ -251,21 +278,40 @@ export function Header() {
                 transition={{ delay: 0.42, duration: 0.45, ease: EASE }}
                 className="mt-7 flex flex-col gap-3"
               >
-                <a
-                  href={VALUATION_PATH}
-                  onClick={() => trackEvent("cta_valuation", { placement: "header-menu" })}
-                  className="flex items-center justify-between gap-3 rounded-2xl border border-gold-500/35 bg-gold-500/[0.07] px-4 py-3.5"
-                >
-                  <span>
-                    <span className="block text-[15px] font-bold text-gold-300">برآورد قیمت ملک</span>
-                    <span className="mt-0.5 block text-[11px] text-mist-400">
-                      با نقشهٔ محله‌های قاسم‌آباد
+                <div className="space-y-2.5">
+                  <a
+                    href={VALUATION_PATH}
+                    aria-current={isValuation ? "page" : undefined}
+                    onClick={() => trackEvent("cta_valuation", { placement: "header-menu" })}
+                    className="flex items-center justify-between gap-3 rounded-2xl border border-gold-500/35 bg-gold-500/[0.07] px-4 py-3.5"
+                  >
+                    <span>
+                      <span className="block text-[15px] font-bold text-gold-300">برآورد قیمت ملک</span>
+                      <span className="mt-0.5 block text-[11px] text-mist-400">
+                        با نقشهٔ محله‌های قاسم‌آباد
+                      </span>
                     </span>
-                  </span>
-                  <span className="rounded-full bg-gold-500 px-2 py-0.5 text-[9.5px] font-bold text-navy-950">
-                    جدید
-                  </span>
-                </a>
+                    <span className="rounded-full bg-gold-500 px-2 py-0.5 text-[9.5px] font-bold text-navy-950">
+                      جدید
+                    </span>
+                  </a>
+                  <a
+                    href={RENTAL_PATH}
+                    aria-current={isRental ? "page" : undefined}
+                    onClick={() => trackEvent("cta_rental", { placement: "header-menu" })}
+                    className="flex items-center justify-between gap-3 rounded-2xl border border-white/12 bg-white/[0.04] px-4 py-3.5"
+                  >
+                    <span>
+                      <span className="block text-[15px] font-bold text-mist-100">رهن و اجاره</span>
+                      <span className="mt-0.5 block text-[11px] text-mist-400">
+                        رهن کامل، ترکیب پیشنهادی و کمودیعه
+                      </span>
+                    </span>
+                    <span className="rounded-full border border-gold-500/40 px-2 py-0.5 text-[9.5px] font-bold text-gold-300">
+                      جدید
+                    </span>
+                  </a>
+                </div>
                 <a
                   href={sectionHref("contact")}
                   onClick={(e) => {

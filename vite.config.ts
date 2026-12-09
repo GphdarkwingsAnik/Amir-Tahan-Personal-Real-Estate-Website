@@ -20,6 +20,7 @@ export default defineConfig({
       input: {
         main: path.resolve(__dirname, "index.html"),
         arzyabi: path.resolve(__dirname, "arzyabi/index.html"),
+        ejare: path.resolve(__dirname, "ejare/index.html"),
       },
     },
   },

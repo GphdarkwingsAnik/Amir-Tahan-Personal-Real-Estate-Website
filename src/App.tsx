@@ -10,10 +10,11 @@ import { InstagramSection } from "@/components/Instagram/InstagramSection";
 import { Contact } from "@/components/Contact/Contact";
 import { Footer } from "@/components/Footer/Footer";
 import { FloatingContact } from "@/components/FloatingContact/FloatingContact";
+import { RentalTeaser } from "@/features/rental/RentalTeaser";
 import { ValuationTeaser } from "@/features/valuation/ValuationTeaser";
 import { scrollToSection } from "@/hooks/useSiteHooks";
 import type { RequestTopic } from "@/data/content";
-import { isValuationRoute } from "@/utils/routes";
+import { isRentalRoute, isValuationRoute } from "@/utils/routes";
 
 const ValuationPage = lazy(() =>
   import("@/features/valuation/ValuationPage").then((module) => ({
@@ -21,23 +22,40 @@ const ValuationPage = lazy(() =>
   })),
 );
 
+const RentalPage = lazy(() =>
+  import("@/features/rental/RentalPage").then((module) => ({
+    default: module.RentalPage,
+  })),
+);
+
+function ToolLoading() {
+  return (
+    <div className="grid min-h-screen place-items-center bg-navy-950">
+      <div className="flex flex-col items-center gap-3">
+        <span className="h-8 w-8 animate-spin rounded-full border-2 border-white/15 border-t-gold-500 motion-reduce:animate-none" />
+        <span className="text-[12.5px] text-mist-400">در حال بارگذاری ابزار…</span>
+      </div>
+    </div>
+  );
+}
+
 export default function App() {
   useEffect(() => {
     trackPageview();
   }, []);
 
+  if (isRentalRoute()) {
+    return (
+      <Suspense fallback={<ToolLoading />}>
+        <RentalPage />
+      </Suspense>
+    );
+  }
+
   if (!isValuationRoute()) return <HomePage />;
+
   return (
-    <Suspense
-      fallback={
-        <div className="grid min-h-screen place-items-center bg-navy-950">
-          <div className="flex flex-col items-center gap-3">
-            <span className="h-8 w-8 animate-spin rounded-full border-2 border-white/15 border-t-gold-500 motion-reduce:animate-none" />
-            <span className="text-[12.5px] text-mist-400">در حال بارگذاری ابزار برآورد…</span>
-          </div>
-        </div>
-      }
-    >
+    <Suspense fallback={<ToolLoading />}>
       <ValuationPage />
     </Suspense>
   );
@@ -66,6 +84,7 @@ function HomePage() {
         <Hero />
         <KeywordTicker />
         <ValuationTeaser />
+        <RentalTeaser />
         <About />
         <Expertise onRequest={handleRequest} />
         <Services onRequest={handleRequest} />

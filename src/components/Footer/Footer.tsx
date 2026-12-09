@@ -13,13 +13,21 @@ import {
   whatsappHref,
 } from "@/config/site";
 import { scrollToSection } from "@/hooks/useSiteHooks";
-import { isValuationRoute, sectionHref, VALUATION_PATH } from "@/utils/routes";
+import {
+  isRentalRoute,
+  isValuationRoute,
+  sectionHref,
+  RENTAL_PATH,
+  VALUATION_PATH,
+} from "@/utils/routes";
 import { trackEvent } from "@/lib/track";
 
 export function Footer() {
   const c = siteConfig.contact;
   const year = persianYear();
-  const isTool = isValuationRoute();
+  const isValuation = isValuationRoute();
+  const isRental = isRentalRoute();
+  const isTool = isValuation || isRental;
 
   return (
     <footer className="relative overflow-hidden border-t border-white/[0.08] bg-[#080E1A] pt-16 pb-8">
@@ -116,12 +124,26 @@ export function Footer() {
               <li>
                 <a
                   href={VALUATION_PATH}
-                  aria-current={isTool ? "page" : undefined}
+                  aria-current={isValuation ? "page" : undefined}
                   onClick={() => trackEvent("cta_valuation", { placement: "footer" })}
                   className="group inline-flex items-center gap-2 text-[13.5px] font-semibold text-gold-400 transition-colors hover:text-gold-300"
                 >
                   <span className="h-px w-0 bg-gold-500 transition-all duration-300 group-hover:w-4" />
                   برآورد قیمت ملک
+                  <span className="rounded bg-gold-500/15 px-1.5 py-0.5 text-[9px] font-bold text-gold-300">
+                    جدید
+                  </span>
+                </a>
+              </li>
+              <li>
+                <a
+                  href={RENTAL_PATH}
+                  aria-current={isRental ? "page" : undefined}
+                  onClick={() => trackEvent("cta_rental", { placement: "footer" })}
+                  className="group inline-flex items-center gap-2 text-[13.5px] font-semibold text-gold-400 transition-colors hover:text-gold-300"
+                >
+                  <span className="h-px w-0 bg-gold-500 transition-all duration-300 group-hover:w-4" />
+                  رهن و اجاره
                   <span className="rounded bg-gold-500/15 px-1.5 py-0.5 text-[9px] font-bold text-gold-300">
                     جدید
                   </span>
@@ -217,6 +239,13 @@ export function Footer() {
               className="btn btn-navy mt-2 w-full !py-3 !text-[12.5px]"
             >
               برآورد قیمت ملک
+            </a>
+            <a
+              href={RENTAL_PATH}
+              onClick={() => trackEvent("cta_rental", { placement: "footer" })}
+              className="btn btn-navy mt-2 w-full !py-3 !text-[12.5px]"
+            >
+              رهن و اجاره
             </a>
           </div>
         </div>

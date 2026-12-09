@@ -37,7 +37,7 @@ if ($type === 'event') {
     if (!in_array($name, at_event_names(), true)) {
         at_json(422, ['ok' => false, 'error' => 'event']);
     }
-    $allowedMeta = ['step', 'placement', 'hood', 'area', 'source', 'method'];
+    $allowedMeta = ['step', 'placement', 'hood', 'area', 'source', 'method', 'tool'];
     $clean = [];
     if (isset($data['m']) && is_array($data['m'])) {
         foreach ($allowedMeta as $key) {

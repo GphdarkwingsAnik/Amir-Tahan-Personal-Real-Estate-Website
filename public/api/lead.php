@@ -60,6 +60,9 @@ $summary = isset($data['summary'])
     ? at_clean_text(preg_replace('/[\r\n]+/', ' | ', (string) $data['summary']), 4000)
     : '';
 
+$isRental = isset($data['tool']) && (string) $data['tool'] === 'rental';
+$toolLabel = $isRental ? 'رهن و اجاره' : 'برآورد قیمت';
+
 /* ------------------------- ۱) فایل CSV ماهانه ------------------------- */
 
 $dir = __DIR__ . '/leads';
@@ -121,11 +124,12 @@ try {
 
 /* ------------------- ۲) SQLite — سرنخ و رویداد ثبت‌شد ------------------- */
 
+$estimateInt = $estimate > 0 ? (int) round($estimate) : 0;
+
 try {
     $db = at_db();
     $day = at_day();
     $ts = at_now_utc();
-    $estimateInt = $estimate > 0 ? (int) round($estimate) : 0;
 
     $db->prepare(
         'INSERT INTO leads (ts, day, phone, area, neighborhood, estimate, summary, ip, ua)
@@ -147,6 +151,7 @@ try {
             'area' => $area,
             'hood' => $neighborhood,
             'step' => 5,
+            'tool' => $isRental ? 'rental' : 'valuation',
         ], static function ($value): bool {
             return $value !== '';
         }),
@@ -160,7 +165,7 @@ try {
         $ts,
         $day,
         'lead_submit',
-        '/arzyabi/',
+        $isRental ? '/ejare/' : '/arzyabi/',
         '',
         at_visitor_hash($day),
         at_device(at_ua()),
@@ -174,7 +179,7 @@ try {
 /* ---------------------------- ۳) اعلان تلگرام ---------------------------- */
 
 $lines = [
-    '🔔 <b>سرنخ جدید برآورد قیمت</b>',
+    $isRental ? '🔔 <b>سرنخ جدید رهن و اجاره</b>' : '🔔 <b>سرنخ جدید برآورد قیمت</b>',
     '',
     '📞 <a href="tel:' . at_h($phone) . '">' . at_h($phone) . '</a>',
 ];
@@ -183,7 +188,7 @@ if ($area !== '' || $neighborhood !== '') {
     $lines[] = '📍 ' . at_h($location);
 }
 if ($estimate > 0) {
-    $lines[] = '💰 برآورد: ' . at_fa(number_format($estimateInt)) . ' تومان';
+    $lines[] = ($isRental ? '💰 ودیعهٔ پیشنهادی: ' : '💰 برآورد: ') . at_fa(number_format($estimateInt)) . ' تومان';
 }
 if ($summary !== '') {
     $lines[] = '';
@@ -201,15 +206,15 @@ try {
 
 $config = at_config();
 if (trim((string) $config['mail_to']) !== '') {
-    $message = "سرنخ جدید برآورد قیمت\n\n"
+    $message = "سرنخ جدید {$toolLabel}\n\n"
         . 'شماره تماس: ' . $phone . "\n"
         . 'محدوده: ' . $area . "\n"
         . 'محله: ' . $neighborhood . "\n"
-        . 'برآورد: ' . $row[4] . "\n\n"
+        . ($isRental ? 'ودیعهٔ پیشنهادی: ' : 'برآورد: ') . $row[4] . "\n\n"
         . $summary;
     @mail(
         (string) $config['mail_to'],
-        'سرنخ جدید برآورد قیمت — ' . $phone,
+        "سرنخ جدید {$toolLabel} — " . $phone,
         $message,
         "Content-Type: text/plain; charset=UTF-8\r\nFrom: noreply@tahanam.info"
     );

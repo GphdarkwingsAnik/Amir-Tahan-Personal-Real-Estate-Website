@@ -4,7 +4,7 @@ import { siteConfig, toFa, whatsappHref } from "@/config/site";
 import { useCopy } from "@/hooks/useSiteHooks";
 import { InstagramGlyph, WhatsappGlyph } from "@/components/ui/BrandIcon";
 import { getArea } from "./areas";
-import { normalizeMobile } from "./leads";
+import { normalizeMobile } from "@/lib/leads";
 import {
   deedOptions,
   formatCompactToman,

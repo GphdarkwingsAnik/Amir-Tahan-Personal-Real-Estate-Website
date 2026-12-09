@@ -146,7 +146,7 @@ foreach ($eventRows as $row) {
 
 $toolViews7 = (int) admin_scalar(
     $db,
-    "SELECT COUNT(DISTINCT visitor) FROM events WHERE name = 'pageview' AND page LIKE '/arzyabi%' AND day >= ?",
+    "SELECT COUNT(DISTINCT visitor) FROM events WHERE name = 'pageview' AND (page LIKE '/arzyabi%' OR page LIKE '/ejare%') AND day >= ?",
     [$start7]
 );
 $step3Visitors = (int) admin_scalar(
@@ -165,10 +165,10 @@ $leadVisitors7 = (int) admin_scalar(
     [$start7]
 );
 $funnelRows = [
-    ['ورود به ابزار ارزیابی', $toolViews7],
+    ['ورود به ابزارها (برآورد / رهن)', $toolViews7],
     ['تکمیل مشخصات بنا (مرحله ۳)', $step3Visitors],
     ['بازبینی نهایی (مرحله ۵)', $step5Visitors],
-    ['ثبت شماره و دریافت برآورد', $leadVisitors7],
+    ['ثبت شماره و دریافت نتیجه', $leadVisitors7],
 ];
 
 /* صفحات پربازدید */
@@ -341,7 +341,7 @@ $recentLeads = $q('SELECT * FROM leads ORDER BY id DESC LIMIT 6');
             <th>زمان (تهران)</th>
             <th>شماره تماس</th>
             <th>محدوده / محله</th>
-            <th>برآورد (تومان)</th>
+            <th>برآورد / ودیعه (تومان)</th>
             <th>خلاصه</th>
           </tr>
         </thead>
