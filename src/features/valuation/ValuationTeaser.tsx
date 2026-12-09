@@ -76,7 +76,7 @@ export function ValuationTeaser() {
                   </svg>
                 </a>
                 <span className="font-display text-[10.5px] tracking-[0.06em] text-mist-400/80" dir="ltr">
-                  amirtahan.ir/arzyabi
+                  tahanam.info/arzyabi
                 </span>
               </div>
             </div>

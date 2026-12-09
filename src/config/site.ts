@@ -19,7 +19,7 @@ export const siteConfig = {
       "با ۷ سال تجربه در حوزه املاک و تمرکز بر مشاوره تخصصی، همراه شما در مسیر انتخاب و تصمیم‌گیری آگاهانه.",
     yearsOfExperience: 7,
     /** دامنه نهایی پس از ثبت، همین‌جا جایگزین می‌شود (SEO / sitemap / OG). */
-    url: "https://amirtahan.ir",
+    url: "https://tahanam.info",
     locale: "fa_IR",
   },
 

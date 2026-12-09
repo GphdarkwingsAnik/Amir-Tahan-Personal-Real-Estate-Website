@@ -3,4 +3,4 @@ Allow: /
 Disallow: /admin/
 Disallow: /api/
 
-Sitemap: https://amirtahan.ir/sitemap.xml
+Sitemap: https://tahanam.info/sitemap.xml

@@ -84,7 +84,7 @@ const ok = (name, value, extra = "") =>
   ok("tool direct URL", page.url().endsWith("/arzyabi/"), page.url());
   ok("tool title", (await page.title()).includes("برآورد قیمت ملک"));
   const canonical = await page.locator('link[rel="canonical"]').getAttribute("href");
-  ok("tool canonical", canonical === "https://amirtahan.ir/arzyabi/", canonical || "missing");
+  ok("tool canonical", canonical === "https://tahanam.info/arzyabi/", canonical || "missing");
   const h1 = await page.getByRole("heading", { level: 1 }).innerText();
   ok("tool h1", h1.includes("قیمت ملک خود در مشهد"), h1.replace(/\n/g, " "));
   const overflow = await page.evaluate(() => ({

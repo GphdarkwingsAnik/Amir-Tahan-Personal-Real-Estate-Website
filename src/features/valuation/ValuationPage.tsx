@@ -17,7 +17,7 @@ import { trackEvent } from "@/lib/track";
 import { ValuationWizard } from "./ValuationWizard";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
-const TOOL_URL = `https://amirtahan.ir${VALUATION_PATH}`;
+const TOOL_URL = `${siteConfig.brand.url}${VALUATION_PATH}`;
 
 const highlights = [
   { label: "۵ مرحله کوتاه", icon: "steps" },
