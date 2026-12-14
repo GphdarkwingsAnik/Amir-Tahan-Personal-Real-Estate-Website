@@ -1,16 +1,14 @@
 /**
  * دادهٔ محدوده‌ها و محله‌های برآوردگر قیمت.
  *
- * نقشهٔ کامل شهر مشهد (۱۳ منطقهٔ شهرداری) با مرزها و معابر واقعی
- * OpenStreetMap ساخته شده است؛ قاسم‌آباد نسخهٔ تفصیلی قبلی خود را دارد
+ * نقشهٔ کامل شهر مشهد (۱۳ منطقهٔ شهرداری) با مرزهای واقعی OpenStreetMap
+ * ساخته شده است (بدون معابر و کوچه، برای سبک‌ماندن)؛ قاسم‌آباد نسخهٔ تفصیلی قبلی خود را دارد
  * (نگاه کنید به mapData.ts). نرخ‌ها «میلیون تومان بر متر مربع» برای
  * آذر ۱۴۰۵ هستند و از میانهٔ آگهی‌های عمومی به‌دست آمده‌اند.
  */
 
 import {
   MAP_VIEWBOX as MAP_DATA_VIEWBOX,
-  majorRoads,
-  minorRoads,
   neighborhoodMap,
   qasemabadOutline,
 } from "./mapData";
@@ -58,8 +56,6 @@ export interface ValuationArea {
 }
 
 export const MAP_VIEWBOX = MAP_DATA_VIEWBOX;
-
-export const mapRoads = { major: majorRoads, minor: minorRoads };
 
 export const qasemabad: ValuationArea = {
   id: "ghasemabad",

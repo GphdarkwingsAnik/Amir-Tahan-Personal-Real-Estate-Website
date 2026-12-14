@@ -13,7 +13,6 @@ import {
   findAreaAt,
   findNeighborhoodAt,
   getArea,
-  mapRoads,
   mashhadDistricts,
   nearestNeighborhood,
   pointInRing,
@@ -90,10 +89,6 @@ function inPolygons(point: Vec2, rings: Vec2[][]): boolean {
 
 function findDistrictAt(point: Vec2): DistrictSummary | undefined {
   return mashhadDistricts.find((district) => inPolygons(point, district.polygons));
-}
-
-function polylinePath(points: Vec2[]): string {
-  return points.map(([x, y], index) => `${index === 0 ? "M" : "L"}${x} ${y}`).join(" ");
 }
 
 export function MashhadMap({
@@ -314,13 +309,6 @@ export function MashhadMap({
     return detail.hoodPolygons[hood.id] ?? [];
   };
 
-  const activeRoads =
-    mode === "district" && detail
-      ? detail.roads
-      : mode === "qasemabad"
-        ? mapRoads
-        : null;
-
   return (
     <div className="overflow-hidden rounded-2xl border border-white/10 bg-navy-950/60">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.08] px-4 py-3">
@@ -384,14 +372,6 @@ export function MashhadMap({
                 <feMergeNode in="SourceGraphic" />
               </feMerge>
             </filter>
-            <clipPath id="qasemabad-clip">
-              <polygon points={polygonPoints(qasemabad.polygon)} />
-            </clipPath>
-            {mode === "district" && district && (
-              <clipPath id="district-clip">
-                <path d={polygonsPath(district.polygons)} fillRule="evenodd" />
-              </clipPath>
-            )}
           </defs>
 
           <rect x={view.x} y={view.y} width={view.w} height={view.h} fill="url(#map-glow)" />
@@ -528,10 +508,6 @@ export function MashhadMap({
                 );
               })}
 
-              <g clipPath="url(#qasemabad-clip)" pointerEvents="none">
-                <Roads roads={mapRoads} />
-              </g>
-
               <g pointerEvents="none" fill="none">
                 {qasemabad.neighborhoods.map((hood) => {
                   const selected = hood.name === selectedName;
@@ -617,12 +593,6 @@ export function MashhadMap({
                   />
                 );
               })}
-
-              {activeRoads && (
-                <g clipPath="url(#district-clip)" pointerEvents="none">
-                  <Roads roads={activeRoads} />
-                </g>
-              )}
 
               <g pointerEvents="none" fill="none">
                 {activeArea.neighborhoods.map((hood) => {
@@ -780,33 +750,6 @@ export function MashhadMap({
         </p>
       </div>
     </div>
-  );
-}
-
-function Roads({ roads }: { roads: { major: Vec2[][]; minor: Vec2[][] } }) {
-  return (
-    <>
-      <g
-        stroke="rgba(107,147,201,0.55)"
-        strokeWidth="1.5"
-        fill="none"
-        strokeLinecap="round"
-      >
-        {roads.major.map((road, index) => (
-          <path key={`maj-${index}`} d={polylinePath(road)} vectorEffect="non-scaling-stroke" />
-        ))}
-      </g>
-      <g
-        stroke="rgba(143,178,224,0.34)"
-        strokeWidth="0.95"
-        fill="none"
-        strokeLinecap="round"
-      >
-        {roads.minor.map((road, index) => (
-          <path key={`min-${index}`} d={polylinePath(road)} vectorEffect="non-scaling-stroke" />
-        ))}
-      </g>
-    </>
   );
 }
 

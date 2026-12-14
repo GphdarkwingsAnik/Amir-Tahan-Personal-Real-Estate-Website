@@ -33,9 +33,7 @@ export interface DistrictSummary {
 }
 
 export interface DistrictDetail {
-  polygons: MapPoint[][];
   hoodPolygons: Record<string, MapPoint[][]>;
-  roads: { major: MapPoint[][]; minor: MapPoint[][] };
 }
 
 export const MAP_DATA_MONTH_FA = "آذر ۱۴۰۵";

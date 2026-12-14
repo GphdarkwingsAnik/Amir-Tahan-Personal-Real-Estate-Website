@@ -1,9 +1,11 @@
 /**
  * Builds the TypeScript map data for the full-city Mashhad map.
  *
+ * Only boundaries and neighborhood polygons are emitted; streets and alleys are
+ * intentionally skipped so every map stays as light as the Qasemabad map.
+ *
  * Inputs (scripts/map/.cache, not committed):
  *   geo/<relation>.json      OSM polygons from polygons.openstreetmap.fr
- *   roads/<relation>.json    OSM highways from Overpass
  *   admin.json               OSM admin relations level 9 (districts) and 11 (hoods)
  *   rates.json               medians computed by compute-rates.mjs
  */
@@ -25,7 +27,6 @@ const QASEMABAD_DISTRICT_ID = "5714616";
 const admin = JSON.parse(fs.readFileSync(path.join(cache, "admin.json"), "utf8"));
 const rates = JSON.parse(fs.readFileSync(path.join(cache, "rates.json"), "utf8"));
 const loadGeo = (id) => JSON.parse(fs.readFileSync(path.join(cache, "geo", `${id}.json`), "utf8"));
-const loadRoads = (id) => JSON.parse(fs.readFileSync(path.join(cache, "roads", `${id}.json`), "utf8"));
 
 function polygonParts(geo) {
   // -> [[outer, ...holes], ...]
@@ -120,12 +121,6 @@ function simplifyRing(ring, tolerance) {
   const simplified = simplify(closed, tolerance);
   if (simplified.length < 3) return [];
   return simplified;
-}
-
-function simplifyLine(line, tolerance) {
-  const projected = line.map(toView);
-  const simplified = simplify(projected, tolerance);
-  return simplified.length >= 2 ? simplified : [];
 }
 
 function bboxOf(points) {
@@ -243,7 +238,7 @@ report.push(`city outline rings: ${cityOutline.length}, points ${cityOutline.red
 
 const loaderEntries = [];
 for (const district of detailDistricts) {
-  const detail = { polygons: district.polygons, hoodPolygons: {}, roads: { major: [], minor: [] } };
+  const detail = { hoodPolygons: {} };
 
   for (const hood of district.hoods) {
     const hoodGeo = loadGeo(hood.id);
@@ -253,22 +248,10 @@ for (const district of detailDistricts) {
     detail.hoodPolygons[hood.id] = rings;
   }
 
-  const roadsJson = loadRoads(district.id);
-  const majorTags = new Set(["motorway", "trunk", "primary", "secondary", "tertiary"]);
-  for (const way of roadsJson.elements) {
-    if (!Array.isArray(way.geometry) || way.geometry.length < 2) continue;
-    const line = simplifyLine(
-      way.geometry.map((point) => [point.lon, point.lat]),
-      majorTags.has(way.tags?.highway) ? 0.22 : 0.26,
-    );
-    if (line.length < 2) continue;
-    if (majorTags.has(way.tags?.highway)) detail.roads.major.push(line);
-    else detail.roads.minor.push(line);
-  }
-
   const source = `/**
- * نقشهٔ محله‌ها و معابر ${district.name} مشهد.
+ * نقشهٔ محله‌های ${district.name} مشهد.
  * تولیدشده از OpenStreetMap (© OpenStreetMap contributors, ODbL).
+ * فقط مرز محله‌ها ذخیره شده است؛ معابر و کوچه‌ها برای سبک‌ماندن بارگذاری نمی‌شوند.
  * این فایل به‌صورت تنبل (lazy) بارگذاری می‌شود.
  */
 import type { DistrictDetail } from "../mashhadMapData";
@@ -279,9 +262,8 @@ export default districtDetail;
 `;
   fs.writeFileSync(path.join(districtDir, `district-${district.id}.ts`), source, "utf8");
   const size = fs.statSync(path.join(districtDir, `district-${district.id}.ts`)).size;
-  const points = detail.roads.major.concat(detail.roads.minor).reduce((n, line) => n + line.length, 0);
   report.push(
-    `${district.name} (${district.id}): hoods ${district.hoods.length}, roads ${detail.roads.major.length} major / ${detail.roads.minor.length} minor, ${points} road points, ${(size / 1024).toFixed(0)}KB`,
+    `${district.name} (${district.id}): hoods ${district.hoods.length}, ${(size / 1024).toFixed(0)}KB`,
   );
   loaderEntries.push(`  "${district.id}": () => import("./districts/district-${district.id}"),`);
 }
@@ -332,9 +314,7 @@ export interface DistrictSummary {
 }
 
 export interface DistrictDetail {
-  polygons: MapPoint[][];
   hoodPolygons: Record<string, MapPoint[][]>;
-  roads: { major: MapPoint[][]; minor: MapPoint[][] };
 }
 
 export const MAP_DATA_MONTH_FA = "آذر ۱۴۰۵";

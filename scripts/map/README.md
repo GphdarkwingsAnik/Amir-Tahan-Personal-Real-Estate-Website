@@ -5,10 +5,12 @@
 `src/features/valuation/districts/` نوشته می‌شود. پوشهٔ `.cache/` (دادهٔ خام و
 گزارش‌ها) در git نیست.
 
+نقشه‌ها عمداً سبک هستند: فقط مرز منطقه و محله‌ها ذخیره می‌شود و **خیابان‌ها و
+کوچه‌ها بارگذاری نمی‌شوند** (همان حالت سبک نقشهٔ قاسم‌آباد).
+
 ## منابع
 
 - **مرزها:** OpenStreetMap از طریق `polygons.openstreetmap.fr` (رابطهٔ شهر، ۱۳ منطقه و ۱۹۵ محله).
-- **معابر:** OpenStreetMap از طریق Overpass API (فقط معابر اصلی و محلی هر منطقه).
 - **نرخ‌ها:** میانهٔ آگهی‌های عمومی آپارتمان فروش و رهن/اجارهٔ شهر مشهد در آذر ۱۴۰۵
   (دیوار). فقط میانهٔ تجمیعی نگه داشته می‌شود؛ متن آگهی یا اطلاعات شخصی بازنشر نمی‌شود.
 
@@ -20,7 +22,6 @@
 ```bash
 node scripts/map/fetch-admin.mjs          # .cache/admin.json
 node scripts/map/fetch-polygons.mjs       # .cache/geo/<relation>.json
-node scripts/map/fetch-all-roads.mjs      # .cache/roads/<district>.json
 node scripts/map/fetch-listings.mjs       # .cache/listings-{sale,rent}.json
 node scripts/map/compute-rates.mjs        # .cache/rates.json
 node scripts/map/build-map-data.mjs       # فایل‌های TypeScript
