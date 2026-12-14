@@ -113,6 +113,27 @@ const ok = (name, value, extra = "") => {
   const cityStatus = await page.locator('#valuation-wizard [role="status"]').first().innerText();
   ok("city hint visible", cityStatus.includes("مناطق مشهد"), cityStatus);
 
+  // کلیک روی خودِ نقشه: منطقه و بعد محله (هم ماوس و هم لمس)
+  await page
+    .locator('path[role="button"][aria-label="نمایش محله‌های منطقه ۹"]')
+    .click({ force: true });
+  await page.waitForFunction(
+    () => document.querySelectorAll('path[role="button"][aria-label^="انتخاب محله"]').length > 10,
+    null,
+    { timeout: 15000 },
+  );
+  const mapDistrict = await page.locator("#val-area").inputValue();
+  ok("map click opens district", mapDistrict === "5722613", mapDistrict || "empty");
+
+  await page
+    .locator('path[role="button"][aria-label="انتخاب محله حافظ"]')
+    .click({ force: true });
+  await wait(500);
+  const mapHood = await page.locator("#val-hood").inputValue();
+  ok("map click selects neighborhood in district", mapHood === "حافظ", mapHood || "empty");
+  await page.getByRole("button", { name: "بازگشت به نقشه شهر" }).click();
+  await wait(500);
+
   await page.getByRole("button", { name: "منطقه ۹", exact: true }).click();
   await page.waitForFunction(
     () => document.querySelectorAll('path[role="button"][aria-label^="انتخاب محله"]').length > 10,
