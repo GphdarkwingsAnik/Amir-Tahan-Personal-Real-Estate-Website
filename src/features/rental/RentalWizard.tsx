@@ -8,7 +8,7 @@ import { MashhadMap } from "@/features/valuation/MashhadMap";
 import {
   getArea,
   getNeighborhood,
-  qasemabad,
+  mashhadAreas,
   type Neighborhood,
   type ValuationArea,
   type Vec2,
@@ -16,13 +16,17 @@ import {
 import { trackEvent } from "@/lib/track";
 import { RentalResultPanel } from "./RentalResultPanel";
 import {
+  cabinetOptions,
   constructionYearOptions,
   currentPersianYear,
   estimateRental,
+  flooringOptions,
   formatShortToman,
   furnishingOptions,
   parkingOptions,
   rentalPropertyTypes,
+  type Cabinet,
+  type Flooring,
   type Furnishing,
   type Lighting,
   type ParkingType,
@@ -48,11 +52,13 @@ interface WizardState {
   balcony: boolean;
   lighting: Lighting;
   furnishing: Furnishing;
+  flooring: Flooring;
+  cabinet: Cabinet;
   phone: string;
 }
 
 const emptyState: WizardState = {
-  areaId: qasemabad.id,
+  areaId: "",
   neighborhood: "",
   areaSqm: "",
   constructionYear: "",
@@ -65,6 +71,8 @@ const emptyState: WizardState = {
   balcony: true,
   lighting: "direct",
   furnishing: "empty",
+  flooring: "ceramic",
+  cabinet: "mdf",
   phone: "",
 };
 
@@ -81,20 +89,26 @@ function loadDraft(): WizardState {
     const raw = localStorage.getItem(DRAFT_KEY);
     if (!raw) return emptyState;
     const parsed = JSON.parse(raw) as Partial<WizardState>;
-    const area = getArea(parsed.areaId ?? "") ?? qasemabad;
+    const area = getArea(parsed.areaId ?? "");
     const neighborhood =
-      parsed.neighborhood && getNeighborhood(area, parsed.neighborhood)
+      area && parsed.neighborhood && getNeighborhood(area, parsed.neighborhood)
         ? parsed.neighborhood
         : "";
     return {
       ...emptyState,
       ...parsed,
-      areaId: area.id,
+      areaId: area?.id ?? "",
       neighborhood,
       parking: parkingOptions.some((item) => item.id === parsed.parking) ? parsed.parking! : "normal",
       furnishing: furnishingOptions.some((item) => item.id === parsed.furnishing)
         ? parsed.furnishing!
         : "empty",
+      flooring: flooringOptions.some((item) => item.id === parsed.flooring)
+        ? parsed.flooring!
+        : "ceramic",
+      cabinet: cabinetOptions.some((item) => item.id === parsed.cabinet)
+        ? parsed.cabinet!
+        : "mdf",
       lighting: parsed.lighting === "patio" ? "patio" : "direct",
     };
   } catch {
@@ -260,6 +274,8 @@ export function RentalWizard() {
       balcony: state.balcony,
       lighting: state.lighting,
       furnishing: state.furnishing,
+      flooring: state.flooring,
+      cabinet: state.cabinet,
       phone: normalizeMobile(state.phone),
     };
     const data = estimateRental(form);
@@ -268,6 +284,10 @@ export function RentalWizard() {
       setStep(1);
       return;
     }
+    const flooringLabel =
+      flooringOptions.find((item) => item.id === form.flooring)?.label ?? "—";
+    const cabinetLabel =
+      cabinetOptions.find((item) => item.id === form.cabinet)?.label ?? "—";
     submitLead({
       tool: "rental",
       phone: form.phone,
@@ -279,6 +299,7 @@ export function RentalWizard() {
         `${toFa(form.areaSqm)} متر`,
         `سال ${toFa(form.constructionYear)}`,
         `${toFa(form.bedrooms)} خواب`,
+        `کف ${flooringLabel}، کابینت ${cabinetLabel}`,
         `رهن کامل ${formatShortToman(data.rahnFull)}`,
         `پیشنهاد: رهن ${formatShortToman(data.recommended.rahn)} + اجاره ${formatShortToman(
           data.recommended.rent,
@@ -309,6 +330,13 @@ export function RentalWizard() {
     setMapPoint(point);
     patch("areaId", area.id);
     patch("neighborhood", hood.name);
+    clearErrors("areaId", "neighborhood");
+  };
+
+  const changeArea = (area: ValuationArea | null) => {
+    setMapPoint(null);
+    patch("areaId", area?.id ?? "");
+    patch("neighborhood", "");
     clearErrors("areaId", "neighborhood");
   };
 
@@ -417,10 +445,10 @@ export function RentalWizard() {
               {step === 5 && "اطلاعات آماده محاسبه است"}
             </h3>
             <p className="mt-2 text-[12.5px] leading-[2] text-mist-400">
-              {step === 1 && "نوع ملک را بررسی و محله را روی نقشهٔ قاسم‌آباد انتخاب کنید."}
+              {step === 1 && "نوع ملک را بررسی و محله را روی نقشهٔ مشهد انتخاب کنید."}
               {step === 2 && "سن بنا بر رهن و اجارهٔ واحد اثر می‌گذارد؛ نزدیک‌ترین سال را انتخاب کنید."}
               {step === 3 && "متراژ مفید، تعداد خواب و موقعیت واحد در ساختمان را وارد کنید."}
-              {step === 4 && "این موارد روی عدد رهن و اجاره اثر می‌گذارند؛ اگر امکانی وجود ندارد، تیک آن را بردارید."}
+              {step === 4 && "امکانات و جنس متریال را دقیق انتخاب کنید؛ اگر امکانی وجود ندارد، تیک آن را بردارید."}
               {step === 5 && "اطلاعات را بررسی کنید و شماره تماس خود را وارد کنید."}
             </p>
 
@@ -462,22 +490,31 @@ export function RentalWizard() {
 
                   <div className="grid gap-4 sm:grid-cols-2">
                     <div>
-                      <FieldLabel>محدوده</FieldLabel>
-                      <div className="mt-2.5 flex items-center justify-between gap-2 rounded-xl border border-gold-500/40 bg-gold-500/[0.08] px-3.5 py-[13px]">
-                        <span className="flex items-center gap-2 text-[13px] font-bold text-gold-200">
-                          <svg viewBox="0 0 24 24" className="h-4 w-4 text-gold-400" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                            <path d="M12 21s7-6.1 7-11a7 7 0 10-14 0c0 4.9 7 11 7 11z" />
-                            <circle cx="12" cy="10" r="2.6" />
-                          </svg>
-                          قاسم‌آباد
-                          <span className="text-[11px] font-medium text-gold-300/80">(شهرک غرب)</span>
-                        </span>
-                        <span className="rounded bg-gold-500/15 px-1.5 py-0.5 text-[9.5px] font-bold text-gold-300">
-                          فعال
-                        </span>
+                      <FieldLabel htmlFor="rent-area">محدوده</FieldLabel>
+                      <div className="relative mt-2.5">
+                        <select
+                          id="rent-area"
+                          className="field appearance-none pl-10"
+                          value={state.areaId}
+                          aria-invalid={Boolean(errors.areaId)}
+                          onChange={(event) => {
+                            changeArea(getArea(event.target.value) ?? null);
+                          }}
+                        >
+                          <option value="" className="bg-navy-900">
+                            همهٔ مناطق مشهد
+                          </option>
+                          {mashhadAreas.map((item) => (
+                            <option key={item.id} value={item.id} className="bg-navy-900">
+                              {item.id === "ghasemabad" ? "قاسم‌آباد (شهرک غرب)" : item.label}
+                            </option>
+                          ))}
+                        </select>
+                        <SelectCaret />
                       </div>
+                      <FieldError msg={errors.areaId} />
                       <p className="mt-2 text-[10.5px] leading-[1.9] text-mist-500">
-                        سایر محدوده‌های مشهد به‌زودی اضافه می‌شوند.
+                        ۱۳ منطقهٔ شهرداری مشهد؛ منطقه را روی نقشه یا از این فهرست انتخاب کنید.
                       </p>
                     </div>
                     <div>
@@ -514,6 +551,7 @@ export function RentalWizard() {
                     neighborhood={state.neighborhood}
                     point={mapPoint}
                     onSelect={onMapSelect}
+                    onAreaChange={changeArea}
                   />
                 </div>
               )}
@@ -650,6 +688,36 @@ export function RentalWizard() {
                   </div>
 
                   <div>
+                    <FieldLabel>جنس کف واحد</FieldLabel>
+                    <div role="radiogroup" aria-label="جنس کف واحد" className="mt-2.5 grid gap-2 sm:grid-cols-3">
+                      {flooringOptions.map((option) => (
+                        <ChoiceCard
+                          key={option.id}
+                          label={option.label}
+                          hint={option.hint}
+                          active={state.flooring === option.id}
+                          onClick={() => patch("flooring", option.id)}
+                        />
+                      ))}
+                    </div>
+                  </div>
+
+                  <div>
+                    <FieldLabel>جنس کابینت آشپزخانه</FieldLabel>
+                    <div role="radiogroup" aria-label="جنس کابینت آشپزخانه" className="mt-2.5 grid gap-2 sm:grid-cols-3">
+                      {cabinetOptions.map((option) => (
+                        <ChoiceCard
+                          key={option.id}
+                          label={option.label}
+                          hint={option.hint}
+                          active={state.cabinet === option.id}
+                          onClick={() => patch("cabinet", option.id)}
+                        />
+                      ))}
+                    </div>
+                  </div>
+
+                  <div>
                     <FieldLabel>نورگیری ملک</FieldLabel>
                     <div role="radiogroup" aria-label="نورگیری ملک" className="mt-2.5 grid gap-2 sm:grid-cols-2">
                       <ChoiceCard
@@ -742,6 +810,8 @@ function Summary({ state, onEdit }: { state: WizardState; onEdit: (step: number)
   const area = getArea(state.areaId);
   const furnishing = furnishingOptions.find((item) => item.id === state.furnishing)?.label ?? "—";
   const parking = parkingOptions.find((item) => item.id === state.parking)?.label ?? "—";
+  const flooring = flooringOptions.find((item) => item.id === state.flooring)?.label ?? "—";
+  const cabinet = cabinetOptions.find((item) => item.id === state.cabinet)?.label ?? "—";
   const amenities = [
     state.elevator ? "آسانسور" : null,
     state.storage ? "انباری" : null,
@@ -775,6 +845,8 @@ function Summary({ state, onEdit }: { state: WizardState; onEdit: (step: number)
       rows: [
         ["وضعیت تحویل", furnishing],
         ["پارکینگ", parking],
+        ["جنس کف", flooring],
+        ["کابینت", cabinet],
         ["امکانات", amenities.length ? amenities.join("، ") : "بدون امکانات اضافه"],
         ["نورگیری", state.lighting === "direct" ? "نور مستقیم" : "نور از پاسیو"],
       ],

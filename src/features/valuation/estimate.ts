@@ -36,6 +36,8 @@ export interface ValuationResult {
   rate: number;
   areaLabel: string;
   neighborhood: string;
+  approx: boolean;
+  samples: number;
   factors: AppliedFactor[];
 }
 
@@ -128,6 +130,8 @@ export function estimateValuation(form: ValuationForm): ValuationResult | null {
     rate: neighborhood.rate,
     areaLabel: area.label,
     neighborhood: neighborhood.name,
+    approx: Boolean(neighborhood.approx),
+    samples: neighborhood.samples ?? 0,
     factors: factors
       .filter((item) => Math.abs(item.multiplier - 1) >= 0.001)
       .map((item) => ({

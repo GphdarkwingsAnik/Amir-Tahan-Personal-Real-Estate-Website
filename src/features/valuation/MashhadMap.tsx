@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type {
   MouseEvent as ReactMouseEvent,
   PointerEvent as ReactPointerEvent,
@@ -7,33 +7,44 @@ import type {
 import { cn } from "@/utils/cn";
 import {
   MAP_VIEWBOX,
-  comingSoonAreas,
+  QASEMABAD_DISTRICT_ID,
+  cityOutline,
+  districtLoaders,
   findAreaAt,
   findNeighborhoodAt,
+  getArea,
   mapRoads,
-  mashhadAreas,
+  mashhadDistricts,
   nearestNeighborhood,
+  pointInRing,
   polygonPath,
   polygonPoints,
+  polygonsPath,
   qasemabad,
+  type DistrictDetail,
+  type DistrictSummary,
   type Neighborhood,
   type ValuationArea,
   type Vec2,
 } from "./areas";
+import { MAP_DATA_MONTH_FA, MAP_DATA_SOURCE_FA } from "./mashhadMapData";
 
 interface MashhadMapProps {
   areaId: string;
   neighborhood: string;
   point: Vec2 | null;
   onSelect: (area: ValuationArea, hood: Neighborhood, point: Vec2) => void;
+  onAreaChange: (area: ValuationArea | null) => void;
 }
 
 const MAP_W = MAP_VIEWBOX.width;
 const MAP_H = MAP_VIEWBOX.height;
-const MIN_W = 280;
+const CITY_MIN_W = 280;
+const DISTRICT_MIN_W = 90;
+const INITIAL_VIEW: ViewBox = { x: 0, y: 0, w: MAP_W, h: MAP_H };
 
 type ViewBox = { x: number; y: number; w: number; h: number };
-const initialView: ViewBox = { x: 0, y: 0, w: MAP_W, h: MAP_H };
+type Mode = "city" | "district" | "qasemabad";
 
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 
@@ -53,10 +64,51 @@ function labelLines(name: string): string[] {
   return [words.slice(0, best).join(" "), words.slice(best).join(" ")];
 }
 
-export function MashhadMap({ areaId, neighborhood, point, onSelect }: MashhadMapProps) {
-  const [view, setView] = useState<ViewBox>(initialView);
-  const [hoverId, setHoverId] = useState<string | null>(null);
-  const [status, setStatus] = useState("روی محلهٔ ملک در نقشه بزنید یا از فهرست زیر انتخاب کنید.");
+function fitView(bbox: [number, number, number, number]): ViewBox {
+  const [x0, y0, x1, y1] = bbox;
+  const padX = Math.max(4, (x1 - x0) * 0.06);
+  const padY = Math.max(4, (y1 - y0) * 0.06);
+  const rawW = x1 - x0 + padX * 2;
+  const rawH = y1 - y0 + padY * 2;
+  const w = Math.max(rawW, rawH * (MAP_W / MAP_H), DISTRICT_MIN_W);
+  const h = w / (MAP_W / MAP_H);
+  return {
+    x: clamp((x0 + x1) / 2 - w / 2, 0, Math.max(0, MAP_W - w)),
+    y: clamp((y0 + y1) / 2 - h / 2, 0, Math.max(0, MAP_H - h)),
+    w,
+    h,
+  };
+}
+
+function inPolygons(point: Vec2, rings: Vec2[][]): boolean {
+  let inside = false;
+  for (const ring of rings) {
+    if (ring.length >= 3 && pointInRing(point, ring)) inside = !inside;
+  }
+  return inside;
+}
+
+function findDistrictAt(point: Vec2): DistrictSummary | undefined {
+  return mashhadDistricts.find((district) => inPolygons(point, district.polygons));
+}
+
+function polylinePath(points: Vec2[]): string {
+  return points.map(([x, y], index) => `${index === 0 ? "M" : "L"}${x} ${y}`).join(" ");
+}
+
+export function MashhadMap({
+  areaId,
+  neighborhood,
+  point,
+  onSelect,
+  onAreaChange,
+}: MashhadMapProps) {
+  const [view, setView] = useState<ViewBox>(INITIAL_VIEW);
+  const [hoverHood, setHoverHood] = useState<string | null>(null);
+  const [hoverDistrict, setHoverDistrict] = useState<string | null>(null);
+  const [detail, setDetail] = useState<DistrictDetail | null>(null);
+  const [detailError, setDetailError] = useState(false);
+  const [status, setStatus] = useState("روی یکی از مناطق مشهد بزنید تا محله‌های آن باز شود.");
   const svgRef = useRef<SVGSVGElement | null>(null);
   const drag = useRef<{
     pointerId: number;
@@ -66,18 +118,66 @@ export function MashhadMap({ areaId, neighborhood, point, onSelect }: MashhadMap
     moved: boolean;
   } | null>(null);
 
+  const district = mashhadDistricts.find(
+    (item) => item.id === areaId && item.id !== QASEMABAD_DISTRICT_ID,
+  );
+  const mode: Mode = areaId === qasemabad.id ? "qasemabad" : district ? "district" : "city";
+  const activeArea = getArea(areaId) ?? qasemabad;
+
+  const baseView = useMemo(
+    () => (district ? fitView(district.bbox) : INITIAL_VIEW),
+    [district],
+  );
+  const minW = mode === "district" ? DISTRICT_MIN_W : CITY_MIN_W;
+
+  useEffect(() => {
+    setView(baseView);
+  }, [baseView]);
+
+  useEffect(() => {
+    setDetail(null);
+    setDetailError(false);
+    if (!district) return;
+    let alive = true;
+    const loader = districtLoaders[district.id];
+    if (!loader) {
+      setDetailError(true);
+      return;
+    }
+    loader()
+      .then((module) => {
+        if (alive) setDetail(module.default);
+      })
+      .catch(() => {
+        if (alive) setDetailError(true);
+      });
+    return () => {
+      alive = false;
+    };
+  }, [district]);
+
   useEffect(() => {
     if (point) return;
-    if (neighborhood) {
+    if (neighborhood && mode !== "city") {
       setStatus(`انتخاب از فهرست: ${neighborhood}.`);
       return;
     }
-    setStatus("روی محلهٔ ملک در نقشه بزنید یا از فهرست زیر انتخاب کنید.");
-  }, [neighborhood, point]);
+    if (mode === "city") {
+      setStatus("روی یکی از مناطق مشهد بزنید تا محله‌های آن باز شود.");
+    } else if (mode === "qasemabad") {
+      setStatus("روی محلهٔ ملک در نقشه بزنید یا از فهرست زیر انتخاب کنید.");
+    } else if (detail) {
+      setStatus("روی محلهٔ ملک در نقشه بزنید یا از فهرست زیر انتخاب کنید.");
+    } else if (detailError) {
+      setStatus("بارگذاری نقشهٔ این منطقه ناموفق بود؛ محله را از فهرست زیر انتخاب کنید.");
+    } else {
+      setStatus("در حال بارگذاری محله‌های منطقه…");
+    }
+  }, [neighborhood, point, mode, detail, detailError]);
 
   const zoom = (factor: number) => {
     setView((current) => {
-      const w = clamp(current.w * factor, MIN_W, MAP_W);
+      const w = clamp(current.w * factor, minW, MAP_W);
       const h = (w / MAP_W) * MAP_H;
       const cx = current.x + current.w / 2;
       const cy = current.y + current.h / 2;
@@ -90,7 +190,7 @@ export function MashhadMap({ areaId, neighborhood, point, onSelect }: MashhadMap
     });
   };
 
-  const resetView = () => setView(initialView);
+  const resetView = () => setView(baseView);
 
   const selectPoint = (x: number, y: number) => {
     const area = findAreaAt([x, y]);
@@ -103,9 +203,21 @@ export function MashhadMap({ areaId, neighborhood, point, onSelect }: MashhadMap
     onSelect(area, hood, [x, y]);
   };
 
-  const selectHood = (area: ValuationArea, hood: Neighborhood) => {
+  const selectHood = (hood: Neighborhood) => {
     setStatus(`انتخاب شد: ${hood.name}.`);
-    onSelect(area, hood, hood.point);
+    onSelect(activeArea, hood, hood.point);
+  };
+
+  const chooseDistrict = (item: DistrictSummary) => {
+    if (item.id === QASEMABAD_DISTRICT_ID) {
+      setStatus("قاسم‌آباد انتخاب شد؛ نقشهٔ تفصیلی محله‌ها باز شد.");
+      onAreaChange(qasemabad);
+      return;
+    }
+    const area = getArea(item.id);
+    if (!area) return;
+    setStatus(`منطقه انتخاب شد: ${item.name}.`);
+    onAreaChange(area);
   };
 
   const onPointerDown = (event: ReactPointerEvent<SVGSVGElement>) => {
@@ -150,20 +262,64 @@ export function MashhadMap({ areaId, neighborhood, point, onSelect }: MashhadMap
     }, 0);
   };
 
-  const onMapClick = (event: ReactMouseEvent<SVGSVGElement>) => {
-    if (drag.current?.moved) return;
+  const eventPoint = (event: ReactMouseEvent<SVGSVGElement>): Vec2 | null => {
     const rect = svgRef.current?.getBoundingClientRect();
-    if (!rect) return;
-    const x = view.x + ((event.clientX - rect.left) / rect.width) * view.w;
-    const y = view.y + ((event.clientY - rect.top) / rect.height) * view.h;
-    selectPoint(x, y);
+    if (!rect) return null;
+    return [
+      view.x + ((event.clientX - rect.left) / rect.width) * view.w,
+      view.y + ((event.clientY - rect.top) / rect.height) * view.h,
+    ];
   };
 
-  const activeArea = mashhadAreas.find((item) => item.id === areaId) ?? qasemabad;
+  const onMapClick = (event: ReactMouseEvent<SVGSVGElement>) => {
+    if (drag.current?.moved) return;
+    const coords = eventPoint(event);
+    if (!coords) return;
+    if (mode === "qasemabad") {
+      selectPoint(coords[0], coords[1]);
+      return;
+    }
+    if (mode === "city") {
+      const hit = findDistrictAt(coords);
+      if (hit) {
+        chooseDistrict(hit);
+      } else {
+        setStatus("این نقطه خارج از محدودهٔ مناطق مشهد است.");
+      }
+      return;
+    }
+    setStatus("برای انتخاب محله، روی محدودهٔ آن بزنید یا از فهرست زیر انتخاب کنید.");
+  };
+
+  const selectedName =
+    mode !== "city" && activeArea.neighborhoods.some((item) => item.name === neighborhood)
+      ? neighborhood
+      : "";
   const zoomed = view.w < MAP_W - 1;
-  const selectedName = activeArea.neighborhoods.some((item) => item.name === neighborhood)
-    ? neighborhood
-    : "";
+  const labelScale = view.w / MAP_W;
+  const pinScale = labelScale;
+
+  const title =
+    mode === "city"
+      ? "نقشهٔ مناطق مشهد"
+      : mode === "qasemabad"
+        ? "نقشهٔ محله‌های قاسم‌آباد"
+        : `نقشهٔ محله‌های ${district?.name ?? ""}`;
+  const badge =
+    mode === "city" ? "۱۳ منطقه" : mode === "qasemabad" ? "شهرک غرب" : "مشهد";
+
+  const hoodRings = (hood: Neighborhood): Vec2[][] => {
+    if (mode === "qasemabad") return hood.polygon.length ? [hood.polygon] : [];
+    if (!detail || !hood.id) return [];
+    return detail.hoodPolygons[hood.id] ?? [];
+  };
+
+  const activeRoads =
+    mode === "district" && detail
+      ? detail.roads
+      : mode === "qasemabad"
+        ? mapRoads
+        : null;
 
   return (
     <div className="overflow-hidden rounded-2xl border border-white/10 bg-navy-950/60">
@@ -175,13 +331,18 @@ export function MashhadMap({ areaId, neighborhood, point, onSelect }: MashhadMap
               <path d="M9 4v16M15 6v16" />
             </svg>
           </span>
-          نقشهٔ محله‌های قاسم‌آباد
+          {title}
           <span className="hidden rounded-full border border-gold-500/30 bg-gold-500/[0.08] px-2 py-0.5 text-[10px] font-semibold text-gold-300 sm:inline">
-            شهرک غرب
+            {badge}
           </span>
         </div>
         <div className="flex items-center gap-1.5">
-          <MapButton label="بزرگ‌نمایی نقشه" onClick={() => zoom(0.78)} disabled={view.w <= MIN_W + 1}>
+          {mode !== "city" && (
+            <MapButton label="بازگشت به نقشه شهر" onClick={() => onAreaChange(null)}>
+              <path d="M15 18l-6-6 6-6" />
+            </MapButton>
+          )}
+          <MapButton label="بزرگ‌نمایی نقشه" onClick={() => zoom(0.78)} disabled={view.w <= minW + 1}>
             <path d="M12 5v14M5 12h14" />
           </MapButton>
           <MapButton label="کوچک‌نمایی نقشه" onClick={() => zoom(1.28)} disabled={!zoomed}>
@@ -199,7 +360,7 @@ export function MashhadMap({ areaId, neighborhood, point, onSelect }: MashhadMap
           ref={svgRef}
           viewBox={`${view.x} ${view.y} ${view.w} ${view.h}`}
           role="group"
-          aria-label="نقشهٔ محله‌های قاسم‌آباد مشهد؛ برای انتخاب، روی محلهٔ موردنظر کلیک کنید"
+          aria-label={`${title}؛ برای انتخاب، روی محدودهٔ موردنظر کلیک کنید`}
           className="block w-full cursor-grab touch-none select-none active:cursor-grabbing"
           style={{ aspectRatio: `${MAP_W} / ${MAP_H}` }}
           onPointerDown={onPointerDown}
@@ -226,144 +387,307 @@ export function MashhadMap({ areaId, neighborhood, point, onSelect }: MashhadMap
             <clipPath id="qasemabad-clip">
               <polygon points={polygonPoints(qasemabad.polygon)} />
             </clipPath>
+            {mode === "district" && district && (
+              <clipPath id="district-clip">
+                <path d={polygonsPath(district.polygons)} fillRule="evenodd" />
+              </clipPath>
+            )}
           </defs>
 
           <rect x={view.x} y={view.y} width={view.w} height={view.h} fill="url(#map-glow)" />
           <rect x={view.x} y={view.y} width={view.w} height={view.h} fill="url(#map-grid)" />
 
-          <polygon
-            points={polygonPoints(qasemabad.polygon)}
-            fill="rgba(16,29,56,0.55)"
-            pointerEvents="none"
-          />
-
-          {/* پوشش محله‌ها — کلیک‌پذیر */}
-          {activeArea.neighborhoods.map((hood) => {
-            const selected = hood.name === selectedName;
-            const hovered = hood.name === hoverId;
-            return (
+          {mode === "city" && (
+            <>
               <path
-                key={`fill-${hood.name}`}
-                d={polygonPath(hood.polygon)}
-                className="map-zone"
-                role="button"
-                tabIndex={0}
-                aria-label={`انتخاب محله ${hood.name}`}
-                aria-pressed={selected}
-                fill={
-                  selected
-                    ? "rgba(233,197,46,0.2)"
-                    : hovered
-                      ? "rgba(34,80,143,0.62)"
-                      : "rgba(28,48,88,0.55)"
-                }
-                stroke="none"
-                onMouseEnter={() => setHoverId(hood.name)}
-                onMouseLeave={() => setHoverId((current) => (current === hood.name ? null : current))}
-                onClick={(event) => {
-                  event.stopPropagation();
-                  if (drag.current?.moved) return;
-                  selectHood(activeArea, hood);
-                }}
-                onKeyDown={(event) => {
-                  if (event.key === "Enter" || event.key === " ") {
-                    event.preventDefault();
-                    selectHood(activeArea, hood);
-                  }
-                }}
+                d={polygonsPath(cityOutline)}
+                fill="rgba(16,29,56,0.45)"
+                stroke="rgba(233,197,46,0.3)"
+                strokeWidth="1"
+                vectorEffect="non-scaling-stroke"
+                pointerEvents="none"
               />
-            );
-          })}
 
-          {/* معابر واقعی، بریده‌شده در مرز محدوده */}
-          <g clipPath="url(#qasemabad-clip)" pointerEvents="none">
-            <g stroke="rgba(107,147,201,0.55)" strokeWidth="1.5" fill="none" strokeLinecap="round">
-              {mapRoads.major.map((road, index) => (
-                <path key={`maj-${index}`} d={polylinePath(road)} />
-              ))}
-            </g>
-            <g stroke="rgba(143,178,224,0.34)" strokeWidth="0.95" fill="none" strokeLinecap="round">
-              {mapRoads.minor.map((road, index) => (
-                <path key={`min-${index}`} d={polylinePath(road)} />
-              ))}
-            </g>
-          </g>
+              {/* مناطق شهرداری — کلیک‌پذیر */}
+              {mashhadDistricts.map((item) => {
+                const special = item.id === QASEMABAD_DISTRICT_ID;
+                const hovered = hoverDistrict === item.id;
+                return (
+                  <path
+                    key={`district-${item.id}`}
+                    d={polygonsPath(item.polygons)}
+                    fillRule="evenodd"
+                    className="map-zone"
+                    role="button"
+                    tabIndex={0}
+                    aria-label={`نمایش محله‌های ${item.displayName}`}
+                    fill={
+                      hovered
+                        ? "rgba(34,80,143,0.62)"
+                        : special
+                          ? "rgba(233,197,46,0.12)"
+                          : "rgba(28,48,88,0.55)"
+                    }
+                    stroke={special ? "rgba(233,197,46,0.65)" : "rgba(107,147,201,0.35)"}
+                    strokeWidth={special ? 1.8 : 1}
+                    vectorEffect="non-scaling-stroke"
+                    onMouseEnter={() => setHoverDistrict(item.id)}
+                    onMouseLeave={() => setHoverDistrict((current) => (current === item.id ? null : current))}
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      if (drag.current?.moved) return;
+                      chooseDistrict(item);
+                    }}
+                    onKeyDown={(event) => {
+                      if (event.key === "Enter" || event.key === " ") {
+                        event.preventDefault();
+                        chooseDistrict(item);
+                      }
+                    }}
+                  />
+                );
+              })}
 
-          {/* مرز محله‌ها روی معابر */}
-          <g pointerEvents="none" fill="none">
-            {activeArea.neighborhoods.map((hood) => {
-              const selected = hood.name === selectedName;
-              const hovered = hood.name === hoverId;
-              return (
-                <path
-                  key={`line-${hood.name}`}
-                  d={polygonPath(hood.polygon)}
-                  stroke={
-                    selected
-                      ? "#E9C52E"
-                      : hovered
-                        ? "rgba(233,197,46,0.6)"
-                        : "rgba(107,147,201,0.35)"
-                  }
-                  strokeWidth={selected ? 2.4 : 1}
+              <g pointerEvents="none">
+                {mashhadDistricts.map((item) => {
+                  const special = item.id === QASEMABAD_DISTRICT_ID;
+                  const hovered = hoverDistrict === item.id;
+                  const lines = special ? ["قاسم‌آباد", "نقشهٔ تفصیلی"] : [item.displayName];
+                  return (
+                    <g
+                      key={`district-label-${item.id}`}
+                      transform={`translate(${item.labelPoint[0]} ${item.labelPoint[1]}) scale(${labelScale})`}
+                    >
+                      <text
+                        textAnchor="middle"
+                        className="map-hood-label"
+                        fill={hovered || special ? "#F6E493" : "rgba(232,235,241,0.8)"}
+                        fontSize={special ? 14.5 : 12.5}
+                        fontWeight={special ? 700 : 600}
+                        stroke="#0B1220"
+                        strokeWidth="3"
+                        paintOrder="stroke"
+                        strokeLinejoin="round"
+                      >
+                        {lines.map((line, index) => (
+                          <tspan key={line} x={0} dy={index === 0 ? 0 : 13} fontSize={index === 0 ? undefined : 9.5}>
+                            {line}
+                          </tspan>
+                        ))}
+                      </text>
+                    </g>
+                  );
+                })}
+              </g>
+            </>
+          )}
+
+          {mode === "qasemabad" && (
+            <>
+              <polygon
+                points={polygonPoints(qasemabad.polygon)}
+                fill="rgba(16,29,56,0.55)"
+                pointerEvents="none"
+              />
+
+              {/* پوشش محله‌ها — کلیک‌پذیر */}
+              {qasemabad.neighborhoods.map((hood) => {
+                const selected = hood.name === selectedName;
+                const hovered = hood.name === hoverHood;
+                return (
+                  <path
+                    key={`fill-${hood.name}`}
+                    d={polygonPath(hood.polygon)}
+                    className="map-zone"
+                    role="button"
+                    tabIndex={0}
+                    aria-label={`انتخاب محله ${hood.name}`}
+                    aria-pressed={selected}
+                    fill={
+                      selected
+                        ? "rgba(233,197,46,0.2)"
+                        : hovered
+                          ? "rgba(34,80,143,0.62)"
+                          : "rgba(28,48,88,0.55)"
+                    }
+                    stroke="none"
+                    onMouseEnter={() => setHoverHood(hood.name)}
+                    onMouseLeave={() => setHoverHood((current) => (current === hood.name ? null : current))}
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      if (drag.current?.moved) return;
+                      selectHood(hood);
+                    }}
+                    onKeyDown={(event) => {
+                      if (event.key === "Enter" || event.key === " ") {
+                        event.preventDefault();
+                        selectHood(hood);
+                      }
+                    }}
+                  />
+                );
+              })}
+
+              <g clipPath="url(#qasemabad-clip)" pointerEvents="none">
+                <Roads roads={mapRoads} />
+              </g>
+
+              <g pointerEvents="none" fill="none">
+                {qasemabad.neighborhoods.map((hood) => {
+                  const selected = hood.name === selectedName;
+                  const hovered = hood.name === hoverHood;
+                  return (
+                    <path
+                      key={`line-${hood.name}`}
+                      d={polygonPath(hood.polygon)}
+                      stroke={
+                        selected
+                          ? "#E9C52E"
+                          : hovered
+                            ? "rgba(233,197,46,0.6)"
+                            : "rgba(107,147,201,0.35)"
+                      }
+                      strokeWidth={selected ? 2.4 : 1}
+                      strokeLinejoin="round"
+                    />
+                  );
+                })}
+                <polygon
+                  points={polygonPoints(qasemabad.polygon)}
+                  stroke="rgba(233,197,46,0.5)"
+                  strokeWidth="2"
                   strokeLinejoin="round"
                 />
-              );
-            })}
-            <polygon
-              points={polygonPoints(qasemabad.polygon)}
-              stroke="rgba(233,197,46,0.5)"
-              strokeWidth="2"
-              strokeLinejoin="round"
-            />
-          </g>
+              </g>
 
-          {/* برچسب محله‌ها */}
-          <g pointerEvents="none">
-            {activeArea.neighborhoods.map((hood) => {
-              const selected = hood.name === selectedName;
-              const hovered = hood.name === hoverId;
-              const lines = labelLines(hood.name);
-              return (
-                <text
-                  key={`label-${hood.name}`}
-                  x={hood.point[0]}
-                  y={hood.point[1] - (lines.length - 1) * 7}
-                  textAnchor="middle"
-                  className="map-hood-label"
-                  fill={selected ? "#F6E493" : hovered ? "#F2D75B" : "rgba(232,235,241,0.78)"}
-                  fontSize={selected || hovered ? 15.5 : 13.5}
-                  fontWeight={selected ? 700 : 600}
-                  stroke="#0B1220"
-                  strokeWidth="3"
-                  paintOrder="stroke"
-                  strokeLinejoin="round"
-                >
-                  {lines.map((line, index) => (
-                    <tspan key={line} x={hood.point[0]} dy={index === 0 ? 0 : 14}>
-                      {line}
-                    </tspan>
-                  ))}
-                </text>
-              );
-            })}
-          </g>
+              <HoodLabels
+                hoods={qasemabad.neighborhoods}
+                selectedName={selectedName}
+                hoverHood={hoverHood}
+                labelScale={1}
+              />
+            </>
+          )}
 
-          {point && (
-            <g pointerEvents="none" filter="url(#pin-glow)">
-              <circle cx={point[0]} cy={point[1]} r="15" fill="none" stroke="rgba(233,197,46,0.5)" strokeWidth="2" className="anim-ring pin-ring" />
+          {mode === "district" && district && (
+            <>
               <path
-                d={`M${point[0]} ${point[1] - 20}c-7 0-12 5-12 11 0 8 12 19 12 19s12-11 12-19c0-6-5-11-12-11z`}
+                d={polygonsPath(district.polygons)}
+                fillRule="evenodd"
+                fill="rgba(16,29,56,0.55)"
+                pointerEvents="none"
+              />
+
+              {activeArea.neighborhoods.map((hood) => {
+                const rings = hoodRings(hood);
+                if (!rings.length) return null;
+                const selected = hood.name === selectedName;
+                const hovered = hood.name === hoverHood;
+                return (
+                  <path
+                    key={`fill-${hood.id ?? hood.name}`}
+                    d={polygonsPath(rings)}
+                    fillRule="evenodd"
+                    className="map-zone"
+                    role="button"
+                    tabIndex={0}
+                    aria-label={`انتخاب محله ${hood.name}`}
+                    aria-pressed={selected}
+                    fill={
+                      selected
+                        ? "rgba(233,197,46,0.2)"
+                        : hovered
+                          ? "rgba(34,80,143,0.62)"
+                          : "rgba(28,48,88,0.55)"
+                    }
+                    stroke="none"
+                    onMouseEnter={() => setHoverHood(hood.name)}
+                    onMouseLeave={() => setHoverHood((current) => (current === hood.name ? null : current))}
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      if (drag.current?.moved) return;
+                      selectHood(hood);
+                    }}
+                    onKeyDown={(event) => {
+                      if (event.key === "Enter" || event.key === " ") {
+                        event.preventDefault();
+                        selectHood(hood);
+                      }
+                    }}
+                  />
+                );
+              })}
+
+              {activeRoads && (
+                <g clipPath="url(#district-clip)" pointerEvents="none">
+                  <Roads roads={activeRoads} />
+                </g>
+              )}
+
+              <g pointerEvents="none" fill="none">
+                {activeArea.neighborhoods.map((hood) => {
+                  const rings = hoodRings(hood);
+                  if (!rings.length) return null;
+                  const selected = hood.name === selectedName;
+                  const hovered = hood.name === hoverHood;
+                  return rings.map((ring, index) => (
+                    <path
+                      key={`line-${hood.id ?? hood.name}-${index}`}
+                      d={polygonPath(ring)}
+                      stroke={
+                        selected
+                          ? "#E9C52E"
+                          : hovered
+                            ? "rgba(233,197,46,0.6)"
+                            : "rgba(107,147,201,0.35)"
+                      }
+                      strokeWidth={selected ? 2.4 : 1}
+                      vectorEffect="non-scaling-stroke"
+                      strokeLinejoin="round"
+                    />
+                  ));
+                })}
+                <path
+                  d={polygonsPath(district.polygons)}
+                  fillRule="evenodd"
+                  stroke="rgba(233,197,46,0.5)"
+                  strokeWidth="1.6"
+                  vectorEffect="non-scaling-stroke"
+                  strokeLinejoin="round"
+                />
+              </g>
+
+              <HoodLabels
+                hoods={activeArea.neighborhoods}
+                selectedName={selectedName}
+                hoverHood={hoverHood}
+                labelScale={labelScale}
+              />
+            </>
+          )}
+
+          {point && mode !== "city" && (
+            <g
+              pointerEvents="none"
+              filter="url(#pin-glow)"
+              transform={`translate(${point[0]} ${point[1]}) scale(${pinScale})`}
+            >
+              <circle cx="0" cy="0" r="15" fill="none" stroke="rgba(233,197,46,0.5)" strokeWidth="2" className="anim-ring pin-ring" />
+              <path
+                d="M0 -20c-7 0-12 5-12 11 0 8 12 19 12 19s12-11 12-19c0-6-5-11-12-11z"
                 fill="#E9C52E"
                 stroke="#0B1220"
                 strokeWidth="2"
               />
-              <circle cx={point[0]} cy={point[1] - 9} r="4" fill="#0B1220" />
+              <circle cx="0" cy="-9" r="4" fill="#0B1220" />
             </g>
           )}
 
           <g pointerEvents="none" aria-hidden="true">
-            <g transform="translate(66 32)" opacity="0.8">
+            <g
+              transform={`translate(${view.x + 30 * labelScale} ${view.y + 30 * labelScale}) scale(${labelScale})`}
+              opacity="0.8"
+            >
               <circle r="14" fill="rgba(11,18,32,0.7)" stroke="rgba(233,197,46,0.4)" />
               <path d="M0 -8L4 5L0 2L-4 5Z" fill="#E9C52E" />
               <text y="-18" textAnchor="middle" fill="#F6E493" fontSize="11" fontWeight="700" fontFamily="Sora, sans-serif">
@@ -389,61 +713,149 @@ export function MashhadMap({ areaId, neighborhood, point, onSelect }: MashhadMap
         </p>
       </div>
 
-      <div className="border-t border-white/[0.07] px-4 py-3">
-        <p className="text-[11.5px] text-mist-400">محله‌های {activeArea.label}:</p>
-        <div className="mt-2 flex flex-wrap gap-2">
-          {activeArea.neighborhoods.map((hood) => (
-            <button
-              key={hood.name}
-              type="button"
-              onClick={() => selectHood(activeArea, hood)}
-              className={cn(
-                "rounded-lg border px-3 py-1.5 text-[12px] font-medium transition-colors",
-                hood.name === selectedName
-                  ? "border-gold-500/70 bg-gold-500/12 text-gold-300"
-                  : "border-white/10 bg-white/[0.03] text-mist-300 hover:border-gold-500/40 hover:text-white",
-              )}
-            >
-              {hood.name}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      <div className="border-t border-white/[0.07] px-4 py-3">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="text-[11.5px] text-mist-400">سایر محدوده‌های مشهد</span>
-          <span className="rounded bg-gold-500/15 px-1.5 py-0.5 text-[9.5px] font-bold text-gold-300">
-            به‌زودی
-          </span>
-        </div>
-        <div className="mt-2 flex flex-wrap gap-1.5">
-          {comingSoonAreas.map((name) => (
-            <span
-              key={name}
-              aria-disabled="true"
-              className="cursor-default rounded-md border border-dashed border-white/12 bg-white/[0.02] px-2 py-1 text-[11px] text-mist-500"
-            >
-              {name}
+      {mode === "city" && (
+        <div className="border-t border-white/[0.07] px-4 py-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-[11.5px] text-mist-400">۱۳ منطقهٔ شهرداری مشهد</span>
+            <span className="rounded bg-gold-500/15 px-1.5 py-0.5 text-[9.5px] font-bold text-gold-300">
+              روی نقشه انتخاب کنید
             </span>
-          ))}
-          <span className="cursor-default rounded-md border border-dashed border-white/12 bg-white/[0.02] px-2 py-1 text-[11px] text-mist-500">
-            …
-          </span>
+          </div>
+          <div className="mt-2 flex flex-wrap gap-1.5">
+            {mashhadDistricts.map((item) => (
+              <button
+                key={`district-chip-${item.id}`}
+                type="button"
+                onClick={() => chooseDistrict(item)}
+                className={cn(
+                  "rounded-md border px-2 py-1 text-[11px] font-medium transition-colors",
+                  item.id === QASEMABAD_DISTRICT_ID
+                    ? "border-gold-500/50 bg-gold-500/10 text-gold-300 hover:border-gold-500/80"
+                    : "border-white/12 bg-white/[0.03] text-mist-300 hover:border-gold-500/40 hover:text-white",
+                )}
+              >
+                {item.displayName}
+              </button>
+            ))}
+          </div>
+          <p className="mt-2.5 text-[10.5px] leading-[1.9] text-mist-500">
+            محله‌های هر منطقه به‌صورت جداگانه بارگذاری می‌شوند؛ قاسم‌آباد نقشهٔ تفصیلی خود را دارد.
+          </p>
         </div>
-      </div>
+      )}
+
+      {mode !== "city" && (
+        <div className="border-t border-white/[0.07] px-4 py-3">
+          <p className="text-[11.5px] text-mist-400">محله‌های {activeArea.label}:</p>
+          <div className="mt-2 flex flex-wrap gap-2">
+            {activeArea.neighborhoods.map((hood) => (
+              <button
+                key={hood.id ?? hood.name}
+                type="button"
+                onClick={() => selectHood(hood)}
+                className={cn(
+                  "rounded-lg border px-3 py-1.5 text-[12px] font-medium transition-colors",
+                  hood.name === selectedName
+                    ? "border-gold-500/70 bg-gold-500/12 text-gold-300"
+                    : "border-white/10 bg-white/[0.03] text-mist-300 hover:border-gold-500/40 hover:text-white",
+                )}
+              >
+                {hood.name}
+              </button>
+            ))}
+          </div>
+          <p className="mt-2.5 text-[10.5px] leading-[1.9] text-mist-500">
+            {mode === "district"
+              ? "نرخ محله‌هایی که نمونهٔ کافی ندارند، از میانهٔ منطقه برآورد شده و در خلاصهٔ برآورد «تقریبی» علامت می‌خورد."
+              : "برای محله‌های قاسم‌آباد، نرخ‌های بازبینی‌شدهٔ محلی به‌کار می‌رود."}
+          </p>
+        </div>
+      )}
 
       <div className="border-t border-white/[0.07] px-4 py-2">
-        <p className="text-[10px] text-mist-500/80" dir="ltr">
-          Map data © OpenStreetMap contributors (ODbL)
+        <p className="text-[10px] leading-[1.8] text-mist-500/80">
+          <span dir="ltr">Map data © OpenStreetMap contributors (ODbL)</span>
+          {" · "}
+          {MAP_DATA_SOURCE_FA} ({MAP_DATA_MONTH_FA})
         </p>
       </div>
     </div>
   );
 }
 
-function polylinePath(points: Vec2[]): string {
-  return points.map(([x, y], index) => `${index === 0 ? "M" : "L"}${x} ${y}`).join(" ");
+function Roads({ roads }: { roads: { major: Vec2[][]; minor: Vec2[][] } }) {
+  return (
+    <>
+      <g
+        stroke="rgba(107,147,201,0.55)"
+        strokeWidth="1.5"
+        fill="none"
+        strokeLinecap="round"
+      >
+        {roads.major.map((road, index) => (
+          <path key={`maj-${index}`} d={polylinePath(road)} vectorEffect="non-scaling-stroke" />
+        ))}
+      </g>
+      <g
+        stroke="rgba(143,178,224,0.34)"
+        strokeWidth="0.95"
+        fill="none"
+        strokeLinecap="round"
+      >
+        {roads.minor.map((road, index) => (
+          <path key={`min-${index}`} d={polylinePath(road)} vectorEffect="non-scaling-stroke" />
+        ))}
+      </g>
+    </>
+  );
+}
+
+function HoodLabels({
+  hoods,
+  selectedName,
+  hoverHood,
+  labelScale,
+}: {
+  hoods: Neighborhood[];
+  selectedName: string;
+  hoverHood: string | null;
+  labelScale: number;
+}) {
+  return (
+    <g pointerEvents="none">
+      {hoods.map((hood) => {
+        const selected = hood.name === selectedName;
+        const hovered = hood.name === hoverHood;
+        const lines = labelLines(hood.name);
+        return (
+          <g
+            key={hood.id ?? hood.name}
+            transform={`translate(${hood.point[0]} ${hood.point[1]}) scale(${labelScale})`}
+          >
+            <text
+              x={0}
+              y={-(lines.length - 1) * 7}
+              textAnchor="middle"
+              className="map-hood-label"
+              fill={selected ? "#F6E493" : hovered ? "#F2D75B" : "rgba(232,235,241,0.78)"}
+              fontSize={selected || hovered ? 15.5 : 13.5}
+              fontWeight={selected ? 700 : 600}
+              stroke="#0B1220"
+              strokeWidth="3"
+              paintOrder="stroke"
+              strokeLinejoin="round"
+            >
+              {lines.map((line, index) => (
+                <tspan key={line} x={0} dy={index === 0 ? 0 : 14}>
+                  {line}
+                </tspan>
+              ))}
+            </text>
+          </g>
+        );
+      })}
+    </g>
+  );
 }
 
 function MapButton({

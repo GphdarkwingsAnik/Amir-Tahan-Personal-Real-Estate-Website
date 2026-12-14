@@ -9,6 +9,8 @@ import { RENTAL_PATH } from "@/utils/routes";
 import { cn } from "@/utils/cn";
 import { trackEvent } from "@/lib/track";
 import {
+  cabinetOptions,
+  flooringOptions,
   formatNumber,
   formatPercent,
   formatRent,
@@ -58,6 +60,8 @@ function buildSummary(form: RentalForm, result: RentalResult): string {
   const area = getArea(form.areaId);
   const furnishing = furnishingOptions.find((item) => item.id === form.furnishing)?.label ?? "—";
   const parking = parkingOptions.find((item) => item.id === form.parking)?.label ?? "—";
+  const flooring = flooringOptions.find((item) => item.id === form.flooring)?.label ?? "—";
+  const cabinet = cabinetOptions.find((item) => item.id === form.cabinet)?.label ?? "—";
   const location =
     area && result.neighborhood && result.neighborhood !== area.label
       ? `${area.label}، ${result.neighborhood}`
@@ -73,10 +77,11 @@ function buildSummary(form: RentalForm, result: RentalResult): string {
     `شماره تماس: ${toFa(normalizeMobile(form.phone))}`,
     `نوع ملک: آپارتمان`,
     `متراژ مفید: ${formatNumber(Number(form.areaSqm))} متر مربع`,
-    `سال ساخت: ${formatNumber(Number(form.constructionYear))}`,
+    `سال ساخت: ${toFa(form.constructionYear)}`,
     `تعداد خواب: ${formatNumber(Number(form.bedrooms))}`,
     `طبقه: ${form.floor === "-1" ? "زیرهمکف" : formatNumber(Number(form.floor))} | واحد در طبقه: ${formatNumber(Number(form.unitsPerFloor))}`,
     `پارکینگ: ${parking} | وضعیت تحویل: ${furnishing}`,
+    `کف: ${flooring} | کابینت: ${cabinet}`,
     `آسانسور: ${form.elevator ? "دارد" : "ندارد"} | انباری: ${form.storage ? "دارد" : "ندارد"} | بالکن: ${form.balcony ? "دارد" : "ندارد"}`,
     `نورگیری: ${form.lighting === "direct" ? "مستقیم" : "از پاسیو"}`,
     "————————————",
@@ -116,7 +121,7 @@ export function RentalResultPanel({ form, result, onRecalculate }: ResultPanelPr
     trackEvent("copy_link", { placement: "result", method: "share" });
     const data = {
       title: "محاسبه‌گر رهن و اجاره — امیر طهان",
-      text: "رهن و اجارهٔ منصفانهٔ واحد خود در قاسم‌آباد مشهد را با نقشهٔ محله‌ها محاسبه کنید.",
+      text: "رهن و اجارهٔ منصفانهٔ واحد خود در مشهد را با نقشهٔ محله‌ها محاسبه کنید.",
       url: toolUrl,
     };
     try {
@@ -171,6 +176,14 @@ export function RentalResultPanel({ form, result, onRecalculate }: ResultPanelPr
               ? result.areaLabel
               : `${result.areaLabel} · ${result.neighborhood}`}
           </span>
+          {result.approx && (
+            <span
+              title="نمونهٔ کافی برای این محله نبود؛ از میانهٔ منطقه یا نسبت قیمت فروش برآورد شده است"
+              className="rounded-full border border-warning/25 bg-warning/[0.08] px-2.5 py-1 text-[10.5px] font-semibold text-warning"
+            >
+              نرخ تقریبی
+            </span>
+          )}
         </div>
 
         <p className="mt-6 text-[13px] font-medium tracking-wide text-mist-400">
@@ -333,9 +346,10 @@ export function RentalResultPanel({ form, result, onRecalculate }: ResultPanelPr
         </div>
 
         <p className="mt-6 border-t border-white/[0.07] pt-4 text-[11.5px] leading-[2] text-mist-400/85">
-          این محاسبه بر پایهٔ {RENTAL_SOURCE_FA} {RENTAL_MONTH_FA} محله‌های قاسم‌آباد (
-          {toFa(result.samples)} آگهی برای این محله) و نرخ تبدیل ۳٪ انجام شده است؛ سند ارزیابی
-          رسمی یا تعهد اجاره نیست. برای توافق قطعی، بازدید حضوری و بررسی شرایط قرارداد ضروری است.
+          این محاسبه بر پایهٔ {RENTAL_SOURCE_FA} {RENTAL_MONTH_FA} محله‌های مشهد (
+          {toFa(result.samples)} آگهی برای این محله){result.approx ? " با برآورد از میانهٔ منطقه" : ""} و
+          نرخ تبدیل ۳٪ انجام شده است؛ سند ارزیابی رسمی یا تعهد اجاره نیست. برای توافق قطعی،
+          بازدید حضوری و بررسی شرایط قرارداد ضروری است.
         </p>
       </div>
 

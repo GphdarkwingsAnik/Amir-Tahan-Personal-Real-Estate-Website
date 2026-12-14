@@ -1,9 +1,10 @@
 /**
- * دادهٔ محدوده ها و محله های برآوردگر قیمت.
+ * دادهٔ محدوده‌ها و محله‌های برآوردگر قیمت.
  *
- * در نسخهٔ فعلی تنها محدودهٔ قاسم‌آباد (شهرک غرب مشهد) فعال است و مرزها،
- * محله‌ها و معابر آن از دادهٔ واقعی OpenStreetMap گرفته شده‌اند (نگاه کنید به
- * mapData.ts). نرخ‌ها «میلیون تومان بر متر مربع» برای آذر ۱۴۰۵ هستند.
+ * نقشهٔ کامل شهر مشهد (۱۳ منطقهٔ شهرداری) با مرزها و معابر واقعی
+ * OpenStreetMap ساخته شده است؛ قاسم‌آباد نسخهٔ تفصیلی قبلی خود را دارد
+ * (نگاه کنید به mapData.ts). نرخ‌ها «میلیون تومان بر متر مربع» برای
+ * آذر ۱۴۰۵ هستند و از میانهٔ آگهی‌های عمومی به‌دست آمده‌اند.
  */
 
 import {
@@ -13,14 +14,36 @@ import {
   neighborhoodMap,
   qasemabadOutline,
 } from "./mapData";
+import {
+  QASEMABAD_DISTRICT_ID,
+  cityOutline,
+  districtLoaders,
+  mashhadDistricts,
+} from "./mashhadMapData";
+
+export { QASEMABAD_DISTRICT_ID, cityOutline, districtLoaders, mashhadDistricts };
+export type { DistrictDetail, DistrictSummary, MapHood, MapPoint } from "./mashhadMapData";
 
 export type Vec2 = [number, number];
 
 export interface Neighborhood {
+  /** شناسهٔ محله در OpenStreetMap، برای اتصال هندسهٔ تنبل‌بار. */
+  id?: string;
   name: string;
+  /** نرخ فروش، میلیون تومان بر متر مربع. */
   rate: number;
   point: Vec2;
   polygon: Vec2[];
+  /** لنگر رهن کامل، میلیون تومان بر متر مربع (اگر از آگهی‌ها محاسبه شده باشد). */
+  rentRate?: number;
+  /** نرخ فروش از میانگین منطقه برآورد شده است. */
+  approx?: boolean;
+  /** نرخ رهن از میانگین منطقه یا نسبت قیمت فروش برآورد شده است. */
+  rentApprox?: boolean;
+  /** تعداد نمونه‌های فروش. */
+  samples?: number;
+  /** تعداد نمونه‌های رهن و اجاره. */
+  rentSamples?: number;
 }
 
 export interface ValuationArea {
@@ -30,6 +53,8 @@ export interface ValuationArea {
   labelPoint: Vec2;
   polygon: Vec2[];
   neighborhoods: Neighborhood[];
+  /** کادر محدوده در بوم نقشه: [x0, y0, x1, y1]. */
+  bbox?: [number, number, number, number];
 }
 
 export const MAP_VIEWBOX = MAP_DATA_VIEWBOX;
@@ -45,18 +70,34 @@ export const qasemabad: ValuationArea = {
   neighborhoods: neighborhoodMap,
 };
 
-export const mashhadAreas: ValuationArea[] = [qasemabad];
+const districtAreas: ValuationArea[] = mashhadDistricts
+  .filter((district) => district.id !== QASEMABAD_DISTRICT_ID)
+  .map((district) => ({
+    id: district.id,
+    label: district.name,
+    sublabel: district.sublabel,
+    labelPoint: district.labelPoint,
+    polygon: [],
+    bbox: district.bbox,
+    neighborhoods: district.hoods.map((hood) => ({
+      id: hood.id,
+      name: hood.name,
+      rate: hood.rate,
+      point: hood.point,
+      polygon: [],
+      rentRate: hood.rentRate ?? undefined,
+      rentApprox: hood.rentRate === null || hood.rentApprox,
+      samples: hood.samples,
+      rentSamples: hood.rentSamples,
+    })),
+  }));
 
-export const comingSoonAreas = [
-  "احمدآباد",
-  "هاشمیه",
-  "الهیه",
-  "سجاد",
-  "ملک‌آباد",
-  "وکیل‌آباد",
-  "کوهسنگی",
-  "حرم",
-] as const;
+export const mashhadAreas: ValuationArea[] = [qasemabad, ...districtAreas];
+
+/** منطقهٔ شهرداری متناظر با قاسم‌آباد در نقشهٔ شهر. */
+export const qasemabadDistrict = mashhadDistricts.find(
+  (district) => district.id === QASEMABAD_DISTRICT_ID,
+);
 
 export function getArea(id: string): ValuationArea | undefined {
   return mashhadAreas.find((area) => area.id === id);
@@ -66,7 +107,7 @@ export function getNeighborhood(area: ValuationArea, name: string): Neighborhood
   return area.neighborhoods.find((item) => item.name === name);
 }
 
-function pointInRing(point: Vec2, ring: Vec2[]): boolean {
+export function pointInRing(point: Vec2, ring: Vec2[]): boolean {
   const [x, y] = point;
   let inside = false;
   for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
@@ -85,14 +126,16 @@ function pointInRing(point: Vec2, ring: Vec2[]): boolean {
 }
 
 export function findAreaAt(point: Vec2): ValuationArea | null {
-  return mashhadAreas.find((area) => pointInRing(point, area.polygon)) ?? null;
+  return mashhadAreas.find((area) => area.polygon.length > 0 && pointInRing(point, area.polygon)) ?? null;
 }
 
 export function findNeighborhoodAt(
   area: ValuationArea,
   point: Vec2,
 ): Neighborhood | undefined {
-  return area.neighborhoods.find((item) => pointInRing(point, item.polygon));
+  return area.neighborhoods.find(
+    (item) => item.polygon.length > 0 && pointInRing(point, item.polygon),
+  );
 }
 
 export function nearestNeighborhood(area: ValuationArea, point: Vec2): Neighborhood {
@@ -116,4 +159,9 @@ export function polygonPoints(polygon: Vec2[]): string {
 
 export function polygonPath(polygon: Vec2[]): string {
   return polygon.map(([x, y], index) => `${index === 0 ? "M" : "L"}${x} ${y}`).join(" ") + " Z";
+}
+
+/** مسیر ترکیبی چند حلقه (برای مناطق چندبخشی و حفره‌ها با fillRule="evenodd"). */
+export function polygonsPath(polygons: Vec2[][]): string {
+  return polygons.map(polygonPath).join(" ");
 }
