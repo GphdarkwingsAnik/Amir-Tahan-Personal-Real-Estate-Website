@@ -5,6 +5,8 @@ import { getRentalAnchor, RENT_TO_RAHN_RATIO } from "./rentalData";
 export type ParkingType = "normal" | "obstructed" | "none";
 export type Lighting = "direct" | "patio";
 export type Furnishing = "empty" | "semi" | "full";
+export type Flooring = "ceramic" | "parquet" | "moquette";
+export type Cabinet = "mdf" | "wood" | "metal";
 export type RentalScenarioId = "full" | "balanced" | "light";
 
 export interface RentalForm {
@@ -21,6 +23,8 @@ export interface RentalForm {
   balcony: boolean;
   lighting: Lighting;
   furnishing: Furnishing;
+  flooring: Flooring;
+  cabinet: Cabinet;
   phone: string;
 }
 
@@ -52,6 +56,7 @@ export interface RentalResult {
   samples: number;
   areaLabel: string;
   neighborhood: string;
+  approx: boolean;
   sqm: number;
   factors: AppliedFactor[];
   scenarios: RentalScenario[];
@@ -76,6 +81,18 @@ export const parkingOptions: { id: ParkingType; label: string; hint: string }[] 
   { id: "normal", label: "پارکینگ غیرمزاحم", hint: "دسترسی مستقل و راحت" },
   { id: "obstructed", label: "پارکینگ مزاحم", hint: "نیازمند جابه‌جایی خودرو" },
   { id: "none", label: "بدون پارکینگ", hint: "فاقد جای پارک اختصاصی" },
+];
+
+export const flooringOptions: { id: Flooring; label: string; hint: string }[] = [
+  { id: "ceramic", label: "سرامیک", hint: "نگهداری آسان و مقاوم" },
+  { id: "parquet", label: "پارکت", hint: "پوشش چوبی و حس گرم‌تر" },
+  { id: "moquette", label: "موکت", hint: "پوشش نرم و کم‌صدا" },
+];
+
+export const cabinetOptions: { id: Cabinet; label: string; hint: string }[] = [
+  { id: "mdf", label: "ام‌دی‌اف", hint: "پوشش پرکاربرد و اقتصادی" },
+  { id: "wood", label: "چوب", hint: "ساختار طبیعی و بادوام" },
+  { id: "metal", label: "فلز", hint: "مقاوم در برابر رطوبت" },
 ];
 
 export function currentPersianYear(): number {
@@ -135,7 +152,13 @@ export function estimateRental(form: RentalForm): RentalResult | null {
   const sqm = Number(toEnDigits(form.areaSqm));
   if (!Number.isFinite(sqm) || sqm <= 0) return null;
 
-  const anchor = getRentalAnchor(neighborhood.name, neighborhood.rate);
+  const anchor = getRentalAnchor(
+    neighborhood.name,
+    neighborhood.rate,
+    neighborhood.rentRate,
+    neighborhood.rentSamples,
+    area.id === "ghasemabad",
+  );
   const year = Number(toEnDigits(form.constructionYear));
   const current = currentPersianYear();
   const age = Number.isFinite(year) && year > 0 ? clamp(current - year, 0, 60) : 25;
@@ -206,6 +229,7 @@ export function estimateRental(form: RentalForm): RentalResult | null {
     perSqmRahn: Math.round(rahnFull / sqm),
     rate: anchor.rahnFullPerSqm,
     samples: anchor.samples,
+    approx: Boolean(neighborhood.rentApprox),
     areaLabel: area.label,
     neighborhood: neighborhood.name,
     sqm,

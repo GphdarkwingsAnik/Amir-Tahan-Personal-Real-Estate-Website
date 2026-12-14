@@ -288,7 +288,7 @@ export function Header() {
                     <span>
                       <span className="block text-[15px] font-bold text-gold-300">برآورد قیمت ملک</span>
                       <span className="mt-0.5 block text-[11px] text-mist-400">
-                        با نقشهٔ محله‌های قاسم‌آباد
+                        با نقشهٔ محله‌های مشهد
                       </span>
                     </span>
                     <span className="rounded-full bg-gold-500 px-2 py-0.5 text-[9.5px] font-bold text-navy-950">

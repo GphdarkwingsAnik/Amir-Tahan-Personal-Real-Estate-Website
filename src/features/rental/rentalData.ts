@@ -43,9 +43,18 @@ export const RENTAL_TOTAL_SAMPLES = Object.values(rentalAnchors).reduce(
   0,
 );
 
-/** اگر محله‌ای لنگر نداشت، از نسبت متعارف رهن کامل به قیمت فروش (حدود ۹٪) استفاده می‌شود. */
-export function getRentalAnchor(name: string, saleRate: number): RentalAnchor {
-  const anchor = rentalAnchors[name];
+/** اگر محله‌ای لنگر نداشت، از نرخ محاسبه‌شدهٔ آگهی‌ها یا نسبت متعارف رهن کامل به قیمت فروش (حدود ۹٪) استفاده می‌شود. */
+export function getRentalAnchor(
+  name: string,
+  saleRate: number,
+  rahnPerSqm?: number,
+  samples = 0,
+  curated = false,
+): RentalAnchor {
+  const anchor = curated ? rentalAnchors[name] : undefined;
   if (anchor) return anchor;
+  if (rahnPerSqm && rahnPerSqm > 0) {
+    return { rahnFullPerSqm: Math.round(rahnPerSqm * 10) / 10, samples };
+  }
   return { rahnFullPerSqm: Math.round(saleRate * 0.09 * 10) / 10, samples: 0 };
 }

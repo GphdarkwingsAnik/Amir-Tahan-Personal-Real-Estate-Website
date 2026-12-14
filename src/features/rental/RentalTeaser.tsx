@@ -45,7 +45,7 @@ export function RentalTeaser() {
               </h2>
               <p className="mt-3 max-w-xl text-[13px] leading-[2.1] text-mist-400">
                 متراژ، سن بنا و امکانات واحد را وارد کنید تا رهن کامل، ترکیب پیشنهادی و گزینهٔ
-                کمودیعه را برای محلهٔ خود در قاسم‌آباد ببینید؛ با بازهٔ قیمت و نرخ تبدیل شفاف.
+                کمودیعه را برای محلهٔ خود در مشهد ببینید؛ با بازهٔ قیمت و نرخ تبدیل شفاف.
               </p>
 
               <div className="mt-6 flex flex-wrap items-center gap-3">

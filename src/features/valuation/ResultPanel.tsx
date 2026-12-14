@@ -99,7 +99,7 @@ export function ResultPanel({ form, result, onRecalculate }: ResultPanelProps) {
     trackEvent("copy_link", { placement: "result", method: "share" });
     const data = {
       title: "برآوردگر قیمت ملک — امیر طهان",
-      text: "قیمت ملک خود در قاسم‌آباد مشهد را با نقشهٔ محله‌ها برآورد کنید.",
+      text: "قیمت ملک خود در مشهد را با نقشهٔ محله‌ها برآورد کنید.",
       url: toolUrl,
     };
     try {
@@ -154,6 +154,14 @@ export function ResultPanel({ form, result, onRecalculate }: ResultPanelProps) {
               ? result.areaLabel
               : `${result.areaLabel} · ${result.neighborhood}`}
           </span>
+          {result.approx && (
+            <span
+              title="نمونهٔ کافی برای این محله نبود؛ از میانهٔ منطقه برآورد شده است"
+              className="rounded-full border border-warning/25 bg-warning/[0.08] px-2.5 py-1 text-[10.5px] font-semibold text-warning"
+            >
+              نرخ تقریبی
+            </span>
+          )}
         </div>
 
         <p className="mt-6 text-[13px] font-medium tracking-wide text-mist-400">
@@ -266,9 +274,10 @@ export function ResultPanel({ form, result, onRecalculate }: ResultPanelProps) {
         </div>
 
         <p className="mt-6 border-t border-white/[0.07] pt-4 text-[11.5px] leading-[2] text-mist-400/85">
-          این برآورد بر پایهٔ میانگین قیمت هر متر مربع آگهی‌های آذر ۱۴۰۵ محله‌های قاسم‌آباد و
-          ویژگی‌های واردشده محاسبه شده است و سند ارزیابی رسمی نیست. برای قیمت قطعی، بازدید
-          حضوری و بررسی کارشناس ضروری است.
+          این برآورد بر پایهٔ میانهٔ قیمت هر متر مربع آگهی‌های آذر ۱۴۰۵ محله‌های مشهد
+          {result.approx ? " (با برآورد از میانهٔ منطقه برای این محله)" : ""} و ویژگی‌های
+          واردشده محاسبه شده است و سند ارزیابی رسمی نیست. برای قیمت قطعی، بازدید حضوری و بررسی
+          کارشناس ضروری است.
         </p>
       </div>
 

@@ -41,8 +41,11 @@ const server = http.createServer((req, res) => {
 
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const report = [];
-const ok = (name, value, extra = "") =>
-  report.push(`${value ? "PASS" : "FAIL"}  ${name}${extra ? " :: " + extra : ""}`);
+const ok = (name, value, extra = "") => {
+  const line = `${value ? "PASS" : "FAIL"}  ${name}${extra ? " :: " + extra : ""}`;
+  report.push(line);
+  console.log(line);
+};
 
 (async () => {
   await new Promise((resolve) => server.listen(4323, resolve));
@@ -101,8 +104,41 @@ const ok = (name, value, extra = "") =>
 
   await page.screenshot({ path: `${SHOTS}/r1-tool-desktop.png` });
 
+  // نقشهٔ شهر → منطقه → محله
+  const districtZones = page.locator('path[role="button"][aria-label^="نمایش محله‌های"]');
+  ok(
+    "city district zones rendered",
+    (await districtZones.count()) === 13,
+    `count=${await districtZones.count()}`,
+  );
+  const cityStatus = await page.locator('#rental-wizard [role="status"]').first().innerText();
+  ok("city hint visible", cityStatus.includes("مناطق مشهد"), cityStatus);
+
+  await page.getByRole("button", { name: "منطقه ۹", exact: true }).click();
+  await page.waitForFunction(
+    () => document.querySelectorAll('path[role="button"][aria-label^="انتخاب محله"]').length > 10,
+    null,
+    { timeout: 15000 },
+  );
+  const districtStatus = await page.locator('#rental-wizard [role="status"]').first().innerText();
+  const districtHoodZones = await page
+    .locator('path[role="button"][aria-label^="انتخاب محله"]')
+    .count();
+  ok("district opens hoods", districtHoodZones >= 10, `count=${districtHoodZones}; ${districtStatus}`);
+  await page.getByRole("button", { name: "حافظ", exact: true }).click({ force: true });
+  await wait(600);
+  const districtArea = await page.locator("#rent-area").inputValue();
+  const districtHood = await page.locator("#rent-hood").inputValue();
+  ok("district area recorded", districtArea === "5722613", districtArea || "empty");
+  ok("district hood recorded", districtHood === "حافظ", districtHood || "empty");
+
+  await page.getByRole("button", { name: "بازگشت به نقشه شهر" }).click();
+  await wait(500);
+  ok("back to city view", (await districtZones.count()) === 13, `count=${await districtZones.count()}`);
+  await page.getByRole("button", { name: "قاسم‌آباد", exact: true }).click();
+  await wait(700);
   const zones = page.locator('path[role="button"][aria-label^="انتخاب محله"]');
-  ok("map zones rendered", (await zones.count()) === 17, `count=${await zones.count()}`);
+  ok("qasemabad zones rendered", (await zones.count()) === 17, `count=${await zones.count()}`);
   await page.getByRole("button", { name: "انتخاب محله فرهنگیان" }).click({ force: true });
   await wait(600);
   const hoodValue = await page.locator("#rent-hood").inputValue();
@@ -250,8 +286,11 @@ const ok = (name, value, extra = "") =>
   await mp.getByRole("button", { name: /^ادامه/ }).click();
   await wait(500);
   const mobileAlert = await mp.locator('[role="alert"]').first().innerText().catch(() => "");
-  ok("mobile validation blocks empty step", mobileAlert.includes("محله"), mobileAlert);
+  ok("mobile validation blocks empty step", mobileAlert.includes("محدوده"), mobileAlert);
+  await mp.locator("#rent-area").selectOption("ghasemabad");
+  await wait(300);
   await mp.locator("#rent-hood").selectOption("فرهنگیان");
+  await wait(200);
   await mp.getByRole("button", { name: /^ادامه/ }).click();
   await wait(600);
   ok(
