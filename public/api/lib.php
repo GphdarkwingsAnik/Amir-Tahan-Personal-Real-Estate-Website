@@ -19,6 +19,10 @@ function at_event_names(): array
     return [
         'cta_valuation',
         'cta_rental',
+        'cta_developers',
+        'developer_filter',
+        'developer_profile_open',
+        'project_open',
         'whatsapp_click',
         'call_click',
         'instagram_click',

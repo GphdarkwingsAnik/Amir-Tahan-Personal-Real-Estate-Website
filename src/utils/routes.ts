@@ -9,8 +9,19 @@ export function isRentalRoute(): boolean {
   return /\/ejare(?:\/|$)/.test(window.location.pathname);
 }
 
+export function isDevelopersRoute(): boolean {
+  if (typeof window === "undefined") return false;
+  return /\/developers(?:\/|$)/.test(window.location.pathname);
+}
+
+/** صفحهٔ پروژه: /projects/:slug — در MPA با ورودی projects/index.html سرو میشود. */
+export function isProjectDetailRoute(): boolean {
+  if (typeof window === "undefined") return false;
+  return /\/projects\/.+/.test(window.location.pathname);
+}
+
 export function isToolRoute(): boolean {
-  return isValuationRoute() || isRentalRoute();
+  return isValuationRoute() || isRentalRoute() || isDevelopersRoute() || isProjectDetailRoute();
 }
 
 /** لینک بخش‌های صفحهٔ اصلی، از هر سه صفحه قابل استفاده است. */
@@ -20,3 +31,13 @@ export function sectionHref(id: string): string {
 
 export const VALUATION_PATH = "/arzyabi/";
 export const RENTAL_PATH = "/ejare/";
+export const DEVELOPERS_PATH = "/developers/";
+
+/** لینک پروفایل سازنده و جزئیات پروژه — در هر دو صفحهٔ /developers/ و /projects/ کار میکند. */
+export function developerHref(slug: string): string {
+  return `/developers/${slug}/`;
+}
+
+export function projectHref(slug: string): string {
+  return `/projects/${slug}/`;
+}

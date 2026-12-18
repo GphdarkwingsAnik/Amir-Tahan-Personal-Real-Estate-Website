@@ -12,9 +12,15 @@ import { Footer } from "@/components/Footer/Footer";
 import { FloatingContact } from "@/components/FloatingContact/FloatingContact";
 import { RentalTeaser } from "@/features/rental/RentalTeaser";
 import { ValuationTeaser } from "@/features/valuation/ValuationTeaser";
+import { DevelopersTeaser } from "@/features/developers/DevelopersTeaser";
 import { scrollToSection } from "@/hooks/useSiteHooks";
 import type { RequestTopic } from "@/data/content";
-import { isRentalRoute, isValuationRoute } from "@/utils/routes";
+import {
+  isDevelopersRoute,
+  isProjectDetailRoute,
+  isRentalRoute,
+  isValuationRoute,
+} from "@/utils/routes";
 
 const ValuationPage = lazy(() =>
   import("@/features/valuation/ValuationPage").then((module) => ({
@@ -28,12 +34,37 @@ const RentalPage = lazy(() =>
   })),
 );
 
+const DevelopersPage = lazy(() =>
+  import("@/features/developers/DevelopersPage").then((module) => ({
+    default: module.DevelopersPage,
+  })),
+);
+
+const DeveloperProfilePage = lazy(() =>
+  import("@/features/developers/DeveloperProfilePage").then((module) => ({
+    default: module.DeveloperProfilePage,
+  })),
+);
+
+const ProjectDetailPage = lazy(() =>
+  import("@/features/developers/ProjectDetailPage").then((module) => ({
+    default: module.ProjectDetailPage,
+  })),
+);
+
+/** اسلگ آخرین بخش مسیر: /developers/malekan-group/ → malekan-group */
+function slugFromPath(base: "developers" | "projects"): string {
+  if (typeof window === "undefined") return "";
+  const match = window.location.pathname.match(new RegExp(`^/${base}/([^/]+)/?$`));
+  return match ? decodeURIComponent(match[1]) : "";
+}
+
 function ToolLoading() {
   return (
     <div className="grid min-h-screen place-items-center bg-navy-950">
       <div className="flex flex-col items-center gap-3">
         <span className="h-8 w-8 animate-spin rounded-full border-2 border-white/15 border-t-gold-500 motion-reduce:animate-none" />
-        <span className="text-[12.5px] text-mist-400">در حال بارگذاری ابزار…</span>
+        <span className="text-[12.5px] text-mist-400">در حال بارگذاری صفحه…</span>
       </div>
     </div>
   );
@@ -43,6 +74,23 @@ export default function App() {
   useEffect(() => {
     trackPageview();
   }, []);
+
+  if (isProjectDetailRoute()) {
+    return (
+      <Suspense fallback={<ToolLoading />}>
+        <ProjectDetailPage slug={slugFromPath("projects")} />
+      </Suspense>
+    );
+  }
+
+  if (isDevelopersRoute()) {
+    const slug = slugFromPath("developers");
+    return (
+      <Suspense fallback={<ToolLoading />}>
+        {slug ? <DeveloperProfilePage slug={slug} /> : <DevelopersPage />}
+      </Suspense>
+    );
+  }
 
   if (isRentalRoute()) {
     return (
@@ -85,6 +133,7 @@ function HomePage() {
         <KeywordTicker />
         <ValuationTeaser />
         <RentalTeaser />
+        <DevelopersTeaser />
         <About />
         <Expertise onRequest={handleRequest} />
         <Services onRequest={handleRequest} />
