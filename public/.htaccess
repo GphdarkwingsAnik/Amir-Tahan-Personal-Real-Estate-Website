@@ -1,0 +1,17 @@
+# ---------------------------------------------------------------------------
+# بازنویسی مسیرهای عمیق بخش سازندگان — فقط وقتی mod_rewrite در دسترس باشد.
+# /developers/:slug/  →  developers/index.html
+# /projects/:slug/    →  projects/index.html
+# فایلهای موجود (index.html و …) بازنویسی نمیشوند تا حلقه ایجاد نشود.
+# ---------------------------------------------------------------------------
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteRule ^developers/[^/]+/?$ developers/index.html [L,QSA]
+
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteRule ^projects/[^/]+/?$ projects/index.html [L,QSA]
+</IfModule>

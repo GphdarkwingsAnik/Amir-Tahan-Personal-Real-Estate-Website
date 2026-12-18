@@ -127,6 +127,10 @@ function admin_event_label(string $name): string
         'pageview' => 'بازدید صفحه',
         'cta_valuation' => 'کلیک «برآورد قیمت»',
         'cta_rental' => 'کلیک «رهن و اجاره»',
+        'cta_developers' => 'کلیک «سازندگان»',
+        'developer_filter' => 'جستجو/فیلتر سازندگان',
+        'developer_profile_open' => 'بازدید پروفایل سازنده',
+        'project_open' => 'بازدید پروژه',
         'whatsapp_click' => 'کلیک واتساپ',
         'call_click' => 'کلیک تماس تلفنی',
         'instagram_click' => 'کلیک اینستاگرام',
@@ -155,6 +159,12 @@ function admin_page_label(string $page): string
     if (strpos($page, '/ejare') === 0) {
         return 'ابزار رهن و اجاره';
     }
+    if (strpos($page, '/developers') === 0) {
+        return 'بخش سازندگان';
+    }
+    if (strpos($page, '/projects') === 0) {
+        return 'صفحهٔ پروژه';
+    }
     return $page;
 }
 
@@ -168,6 +178,15 @@ function admin_placement_label(string $placement): string
         'aside' => 'ستون کناری',
         'result' => 'صفحهٔ نتیجه',
         'teaser' => 'معرفی ابزار',
+        'developers-cta' => 'بخش سازندگان',
+        'contact-whatsapp' => 'دکمهٔ واتساپ',
+        'contact-phone' => 'دکمهٔ تماس',
+        'contact-section' => 'لینک صفحهٔ تماس',
+        'profile-head' => 'سربرگ پروفایل سازنده',
+        'project-head' => 'سربرگ پروژه',
+        'card' => 'کارت',
+        'card-link' => 'لینک کارت',
+        'page' => 'خود صفحه',
         'contact' => 'بخش تماس',
         'map' => 'نقشه',
         'wizard' => 'فرم ارزیابی',

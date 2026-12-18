@@ -2,6 +2,8 @@ node_modules/
 dist/
 shots/
 shots-rental/
+shots-developers/
+shots-builders/
 scripts/map/.cache/
 *.local
 .env

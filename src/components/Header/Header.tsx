@@ -5,6 +5,8 @@ import { InstagramGlyph } from "@/components/ui/BrandIcon";
 import { navSections, siteConfig, hasPhone, telHref } from "@/config/site";
 import { scrollToSection, useScrollSpy, useScrolled } from "@/hooks/useSiteHooks";
 import {
+  DEVELOPERS_PATH,
+  isDevelopersRoute,
   isRentalRoute,
   isValuationRoute,
   sectionHref,
@@ -23,7 +25,8 @@ export function Header() {
   const scrolled = useScrolled(30);
   const isValuation = isValuationRoute();
   const isRental = isRentalRoute();
-  const isTool = isValuation || isRental;
+  const isDevelopers = isDevelopersRoute();
+  const isTool = isValuation || isRental || isDevelopers;
   const active = useScrollSpy(isTool ? EMPTY_IDS : ids);
   const { scrollYProgress } = useScroll();
   const progress = useSpring(scrollYProgress, { stiffness: 140, damping: 26, mass: 0.3 });
@@ -139,6 +142,22 @@ export function Header() {
                   <path d="M11.8 11.8L21 21M17.5 17.5l2-2M14.5 14.5l2-2" />
                 </svg>
                 رهن و اجاره
+              </a>
+              <a
+                href={DEVELOPERS_PATH}
+                aria-current={isDevelopers ? "page" : undefined}
+                onClick={() => trackEvent("cta_developers", { placement: "header" })}
+                className={cn(
+                  "hidden items-center gap-2 rounded-xl border px-3.5 py-2.5 text-[12.5px] font-semibold transition-colors lg:inline-flex",
+                  isDevelopers
+                    ? "border-gold-500/55 bg-gold-500/10 text-gold-300"
+                    : "border-white/12 text-mist-100 hover:border-gold-500/50 hover:text-gold-400",
+                )}
+              >
+                <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M3 21h18M5 21V8l7-5 7 5v13M9 21v-6h6v6" />
+                </svg>
+                سازندگان
               </a>
             </div>
             {hasPhone && (
@@ -305,6 +324,22 @@ export function Header() {
                       <span className="block text-[15px] font-bold text-mist-100">رهن و اجاره</span>
                       <span className="mt-0.5 block text-[11px] text-mist-400">
                         رهن کامل، ترکیب پیشنهادی و کمودیعه
+                      </span>
+                    </span>
+                    <span className="rounded-full border border-gold-500/40 px-2 py-0.5 text-[9.5px] font-bold text-gold-300">
+                      جدید
+                    </span>
+                  </a>
+                  <a
+                    href={DEVELOPERS_PATH}
+                    aria-current={isDevelopers ? "page" : undefined}
+                    onClick={() => trackEvent("cta_developers", { placement: "header-menu" })}
+                    className="flex items-center justify-between gap-3 rounded-2xl border border-white/12 bg-white/[0.04] px-4 py-3.5"
+                  >
+                    <span>
+                      <span className="block text-[15px] font-bold text-mist-100">سازندگان</span>
+                      <span className="mt-0.5 block text-[11px] text-mist-400">
+                        پروفایلها، پروژهها و نقشهٔ فرضی
                       </span>
                     </span>
                     <span className="rounded-full border border-gold-500/40 px-2 py-0.5 text-[9.5px] font-bold text-gold-300">

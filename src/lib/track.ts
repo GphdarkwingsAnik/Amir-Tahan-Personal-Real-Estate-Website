@@ -5,6 +5,10 @@
 export type TrackEvent =
   | "cta_valuation"
   | "cta_rental"
+  | "cta_developers"
+  | "developer_filter"
+  | "developer_profile_open"
+  | "project_open"
   | "whatsapp_click"
   | "call_click"
   | "instagram_click"
@@ -20,7 +24,7 @@ export type TrackEvent =
 
 export type TrackMeta = Partial<
   Record<
-    "step" | "placement" | "hood" | "area" | "source" | "method" | "tool",
+    "step" | "placement" | "hood" | "area" | "source" | "method" | "tool" | "slug" | "q" | "city" | "specialty",
     string | number | boolean
   >
 >;
@@ -60,6 +64,9 @@ export function trackPageview(): void {
   if (page === "") page = "/";
   if (page === "/arzyabi") page = "/arzyabi/";
   if (page === "/ejare") page = "/ejare/";
+  if (page === "/developers") page = "/developers/";
+  if (/^\/developers\/[^/]+$/.test(page)) page = "/developers/:slug/";
+  if (/^\/projects\/[^/]+$/.test(page)) page = "/projects/:slug/";
   if (page === lastView) return;
   lastView = page;
   send({

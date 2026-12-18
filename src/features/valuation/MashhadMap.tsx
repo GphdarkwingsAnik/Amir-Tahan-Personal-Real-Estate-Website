@@ -10,7 +10,6 @@ import {
   QASEMABAD_DISTRICT_ID,
   cityOutline,
   districtLoaders,
-  findAreaAt,
   findNeighborhoodAt,
   getArea,
   mashhadDistricts,
@@ -187,20 +186,23 @@ export function MashhadMap({
 
   const resetView = () => setView(baseView);
 
-  const selectPoint = (x: number, y: number) => {
-    const area = findAreaAt([x, y]);
-    if (!area) {
-      setStatus("این نقطه خارج از محدودهٔ قاسم‌آباد است.");
-      return;
-    }
-    const hood = findNeighborhoodAt(area, [x, y]) ?? nearestNeighborhood(area, [x, y]);
-    setStatus(`شناسایی شد: ${hood.name}.`);
-    onSelect(area, hood, [x, y]);
+  const selectHood = (hood: Neighborhood, at: Vec2 = hood.point, viaMap = false) => {
+    setStatus(`${viaMap ? "شناسایی" : "انتخاب"} شد: ${hood.name}.`);
+    onSelect(activeArea, hood, at);
   };
 
-  const selectHood = (hood: Neighborhood) => {
-    setStatus(`انتخاب شد: ${hood.name}.`);
-    onSelect(activeArea, hood, hood.point);
+  const hoodAtPoint = (coords: Vec2): Neighborhood | undefined => {
+    if (mode === "qasemabad") {
+      return findNeighborhoodAt(activeArea, coords) ?? nearestNeighborhood(activeArea, coords);
+    }
+    if (!detail) return undefined;
+    const exact = activeArea.neighborhoods.find(
+      (hood) => hood.id && inPolygons(coords, detail.hoodPolygons[hood.id] ?? []),
+    );
+    if (exact) return exact;
+    return district && inPolygons(coords, district.polygons)
+      ? nearestNeighborhood(activeArea, coords)
+      : undefined;
   };
 
   const chooseDistrict = (item: DistrictSummary) => {
@@ -224,7 +226,6 @@ export function MashhadMap({
       view,
       moved: false,
     };
-    event.currentTarget.setPointerCapture(event.pointerId);
   };
 
   const onPointerMove = (event: ReactPointerEvent<SVGSVGElement>) => {
@@ -234,7 +235,12 @@ export function MashhadMap({
     if (!rect) return;
     const dx = event.clientX - state.startX;
     const dy = event.clientY - state.startY;
-    if (!state.moved && Math.abs(dx) + Math.abs(dy) > 5) state.moved = true;
+    if (!state.moved && Math.abs(dx) + Math.abs(dy) > 5) {
+      state.moved = true;
+      // فقط هنگام جابه‌جایی نقشه، گرفتن نشانگر لازم است؛ اگر از ابتدا بگیریم،
+      // کلیک روی محدوده‌ها به خود svg می‌رسد و انتخاب محله/منطقه از کار می‌افتد.
+      event.currentTarget.setPointerCapture(event.pointerId);
+    }
     if (!state.moved) return;
     const svgDx = (dx / rect.width) * state.view.w;
     const svgDy = (dy / rect.height) * state.view.h;
@@ -257,7 +263,7 @@ export function MashhadMap({
     }, 0);
   };
 
-  const eventPoint = (event: ReactMouseEvent<SVGSVGElement>): Vec2 | null => {
+  const eventPoint = (event: { clientX: number; clientY: number }): Vec2 | null => {
     const rect = svgRef.current?.getBoundingClientRect();
     if (!rect) return null;
     return [
@@ -270,10 +276,6 @@ export function MashhadMap({
     if (drag.current?.moved) return;
     const coords = eventPoint(event);
     if (!coords) return;
-    if (mode === "qasemabad") {
-      selectPoint(coords[0], coords[1]);
-      return;
-    }
     if (mode === "city") {
       const hit = findDistrictAt(coords);
       if (hit) {
@@ -283,7 +285,16 @@ export function MashhadMap({
       }
       return;
     }
-    setStatus("برای انتخاب محله، روی محدودهٔ آن بزنید یا از فهرست زیر انتخاب کنید.");
+    const hood = hoodAtPoint(coords);
+    if (hood) {
+      selectHood(hood, coords, true);
+      return;
+    }
+    setStatus(
+      mode === "qasemabad"
+        ? "این نقطه خارج از محدودهٔ قاسم‌آباد است."
+        : "برای انتخاب محله، روی محدودهٔ آن بزنید یا از فهرست زیر انتخاب کنید.",
+    );
   };
 
   const selectedName =
@@ -496,7 +507,7 @@ export function MashhadMap({
                     onClick={(event) => {
                       event.stopPropagation();
                       if (drag.current?.moved) return;
-                      selectHood(hood);
+                      selectHood(hood, eventPoint(event) ?? hood.point, true);
                     }}
                     onKeyDown={(event) => {
                       if (event.key === "Enter" || event.key === " ") {
@@ -582,7 +593,7 @@ export function MashhadMap({
                     onClick={(event) => {
                       event.stopPropagation();
                       if (drag.current?.moved) return;
-                      selectHood(hood);
+                      selectHood(hood, eventPoint(event) ?? hood.point, true);
                     }}
                     onKeyDown={(event) => {
                       if (event.key === "Enter" || event.key === " ") {

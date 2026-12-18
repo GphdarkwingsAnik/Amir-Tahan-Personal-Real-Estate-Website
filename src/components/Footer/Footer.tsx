@@ -14,6 +14,8 @@ import {
 } from "@/config/site";
 import { scrollToSection } from "@/hooks/useSiteHooks";
 import {
+  DEVELOPERS_PATH,
+  isDevelopersRoute,
   isRentalRoute,
   isValuationRoute,
   sectionHref,
@@ -27,7 +29,8 @@ export function Footer() {
   const year = persianYear();
   const isValuation = isValuationRoute();
   const isRental = isRentalRoute();
-  const isTool = isValuation || isRental;
+  const isDevelopers = isDevelopersRoute();
+  const isTool = isValuation || isRental || isDevelopers;
 
   return (
     <footer className="relative overflow-hidden border-t border-white/[0.08] bg-[#080E1A] pt-16 pb-8">
@@ -149,6 +152,20 @@ export function Footer() {
                   </span>
                 </a>
               </li>
+              <li>
+                <a
+                  href={DEVELOPERS_PATH}
+                  aria-current={isDevelopers ? "page" : undefined}
+                  onClick={() => trackEvent("cta_developers", { placement: "footer" })}
+                  className="group inline-flex items-center gap-2 text-[13.5px] font-semibold text-gold-400 transition-colors hover:text-gold-300"
+                >
+                  <span className="h-px w-0 bg-gold-500 transition-all duration-300 group-hover:w-4" />
+                  سازندگان
+                  <span className="rounded bg-gold-500/15 px-1.5 py-0.5 text-[9px] font-bold text-gold-300">
+                    جدید
+                  </span>
+                </a>
+              </li>
             </ul>
           </nav>
 
@@ -246,6 +263,13 @@ export function Footer() {
               className="btn btn-navy mt-2 w-full !py-3 !text-[12.5px]"
             >
               رهن و اجاره
+            </a>
+            <a
+              href={DEVELOPERS_PATH}
+              onClick={() => trackEvent("cta_developers", { placement: "footer" })}
+              className="btn btn-navy mt-2 w-full !py-3 !text-[12.5px]"
+            >
+              سازندگان
             </a>
           </div>
         </div>

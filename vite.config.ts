@@ -21,6 +21,8 @@ export default defineConfig({
         main: path.resolve(__dirname, "index.html"),
         arzyabi: path.resolve(__dirname, "arzyabi/index.html"),
         ejare: path.resolve(__dirname, "ejare/index.html"),
+        developers: path.resolve(__dirname, "developers/index.html"),
+        projects: path.resolve(__dirname, "projects/index.html"),
       },
     },
   },
