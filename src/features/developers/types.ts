@@ -29,6 +29,11 @@ export interface Project {
   slug: string;
   /** در صورت خالی بودن، از تصویر جایگزین استفاده می‌شود. */
   coverImage?: string;
+  /**
+   * برچسب شفافیت روی کاور: وقتی تصویر از گالری عمومی سازنده آمده و نمی‌توان
+   * انتساب قطعی به همین پروژه را ادعا کرد، باید نمایش داده شود.
+   */
+  coverNote?: string;
   gallery: string[];
   city: string;
   location?: string;

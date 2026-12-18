@@ -52,6 +52,11 @@ export function ProjectCard({
             </span>
           )}
         </div>
+        {project.coverNote && (
+          <span className="absolute top-3 left-3 rounded-full border border-white/15 bg-navy-950/85 px-2 py-0.5 text-[9.5px] font-bold text-mist-300 backdrop-blur">
+            {project.coverNote}
+          </span>
+        )}
       </div>
 
       <div className="flex flex-1 flex-col p-4">

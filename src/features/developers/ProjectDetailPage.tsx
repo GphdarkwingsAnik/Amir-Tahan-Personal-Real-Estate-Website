@@ -91,11 +91,18 @@ export function ProjectDetailPage({ slug }: { slug: string }) {
 
             <div className="mt-5 overflow-hidden rounded-[26px] border border-white/[0.09]">
               {project.coverImage ? (
-                <img
-                  src={project.coverImage}
-                  alt={`کاور پروژهٔ ${project.name}`}
-                  className="h-52 w-full object-cover sm:h-72"
-                />
+                <div className="relative">
+                  <img
+                    src={project.coverImage}
+                    alt={`کاور پروژهٔ ${project.name}`}
+                    className="h-52 w-full object-cover sm:h-72"
+                  />
+                  {project.coverNote && (
+                    <span className="absolute top-3 left-3 rounded-full border border-white/15 bg-navy-950/85 px-3 py-1 text-[10.5px] font-bold text-mist-200 backdrop-blur">
+                      {project.coverNote}
+                    </span>
+                  )}
+                </div>
               ) : (
                 <CoverArt seed={project.slug} className="h-52 w-full sm:h-72" label="تصویر نمایشی" />
               )}

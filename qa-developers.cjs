@@ -104,9 +104,15 @@ async function main() {
   check("بازگشت به همهٔ نتایج", (await page.locator("#developers-list article").count()) === total);
 
   const citySelect = page.locator("select").first();
-  await citySelect.selectOption({ label: "قزوین" });
+  await citySelect.selectOption({ label: "مشهد" });
   await page.waitForTimeout(250);
-  check("فیلتر شهر", (await page.locator("#developers-list article").count()) === 1);
+  check("فیلتر شهر", (await page.locator("#developers-list article").count()) === 4);
+
+  const specialtySelect = page.locator("select").nth(1);
+  await specialtySelect.selectOption({ label: "بازسازی" });
+  await page.waitForTimeout(250);
+  check("فیلتر حوزهٔ تخصصی", (await page.locator("#developers-list article").count()) === 1);
+
   await page.getByRole("button", { name: /پاک کردن فیلترها/ }).click();
   await page.waitForTimeout(250);
   check("پاک شدن فیلترها", (await page.locator("#developers-list article").count()) === total);
@@ -147,6 +153,18 @@ async function main() {
   check("خط زمانی وضعیت", (await page.getByText("وضعیت پروژه").count()) === 1);
   check("لینک پروفایل سازنده", (await page.locator('a[href="/developers/malekan-group/"]').count()) >= 1);
   check("پروژه‌های مرتبط", (await page.locator('a[href^="/projects/"]').count()) >= 2);
+  check(
+    "کاور واقعی پروژه",
+    (await page.locator('img[src*="/developers/malekan/projects/"]').count()) >= 1,
+  );
+  check(
+    "برچسب شفافیت کاور",
+    (await page.getByText("تصویر از گالری سازنده").count()) >= 1,
+  );
+  check(
+    "گالری تصاویر پروژه",
+    (await page.getByRole("heading", { name: "گالری تصاویر" }).count()) === 1,
+  );
   await page.screenshot({ path: path.join(SHOTS, "04-project.png"), fullPage: true });
 
   console.log("\n[5] صفحهٔ ۴۰۴ داخلی");

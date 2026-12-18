@@ -53,14 +53,32 @@ const malekanSeeds: MalekanSeed[] = [
 
 const MALEKAN_PROJECT_NOTE =
   "این پروژه در تصویر «پروژه‌های فعال در ملکان» ثبت شده است و وضعیت «در حال اجرا» بر همین اساس انتخاب شده است.\n\n" +
-  "جزئیات فنی، زمانبندی و تصاویر اختصاصی پروژه پس از دریافت اطلاعات تأییدشده از خود سازنده به این صفحه اضافه می‌شود.";
+  "جزئیات فنی، زمانبندی و تاریخ تحویل پس از دریافت اطلاعات تأییدشده از خود سازنده به این صفحه اضافه می‌شود.";
+
+/** برچسب شفافیت: تصویر از گالری عمومی سازنده است، نه لزوماً همین پروژه. */
+const MALEKAN_COVER_NOTE = "تصویر از گالری سازنده";
+
+/**
+ * گالری منتشرشدهٔ ملکان — ۲۰ تصویر یکتا از صفحهٔ عمومی سازنده.
+ * روی هر پروژه یک کاور اختصاصی و دو تصویر گالری می‌نشیند؛
+ * تکرار بین صفحهها طبیعی است چون همه از یک گالری میآیند.
+ */
+const MALEKAN_PHOTOS: string[] = Array.from(
+  { length: 20 },
+  (_, index) => `/developers/malekan/projects/p${index + 1}.jpg`,
+);
 
 const malekanProjects: Project[] = malekanSeeds.map((seed, index) => ({
   id: 501 + index,
   developerId: 1,
   name: seed.name,
   slug: seed.slug,
-  gallery: [],
+  coverImage: MALEKAN_PHOTOS[index % MALEKAN_PHOTOS.length],
+  coverNote: MALEKAN_COVER_NOTE,
+  gallery: [
+    MALEKAN_PHOTOS[(index + 7) % MALEKAN_PHOTOS.length],
+    MALEKAN_PHOTOS[(index + 13) % MALEKAN_PHOTOS.length],
+  ],
   city: "مشهد",
   location: seed.location,
   address: `مشهد — ${seed.name}`,
@@ -192,35 +210,6 @@ export const mockDevelopers: Developer[] = [
     featured: false,
     isSample: false,
     projects: projects.filter((p) => p.developerId === 4),
-  },
-  {
-    id: 5,
-    name: "گروه پیمانکاری ساختمانی لشگری",
-    slug: "lashgari-group",
-    city: "قزوین",
-    address: "قزوین — ضیاءآباد، خیابان امام، کوچهٔ شهید حسن سعیدی",
-    shortDescription:
-      "اجرای اسکلت و سقف، فونداسیون و جوشکاری اسکلت در قزوین.",
-    description:
-      "گروه پیمانکاری ساختمانی لشگری در قزوین فعالیت می‌کند و خدماتی شامل کارشناسی ساختمان، جوشکاری اسکلت و سقف، تولید تیرچهٔ بتنی، پیمانکاری با شاسی ویبره‌خور، اجرای اسکلت و سقف، اجرای فونداسیون و جوشکاری اسکلت را ارائه می‌دهد.\n\nمدیریت: آقای جعفر لشگری.",
-    specialties: ["پیمانکاری", "اسکلت و سقف", "فونداسیون"],
-    logo: "/developers/lashgari/logo.jpg",
-    coverImage: "/developers/lashgari/cover.jpg",
-    gallery: [
-      "/developers/lashgari/g1.jpg",
-      "/developers/lashgari/g2.jpg",
-      "/developers/lashgari/g3.jpg",
-      "/developers/lashgari/g4.jpg",
-    ],
-    contactInfo: {
-      phone: "09124822889",
-      phone2: "09128818816",
-      instagram: "jafarlashgari97",
-    },
-    source: { label: "۶۱۸", url: "https://618.ir/Store/6478" },
-    featured: false,
-    isSample: false,
-    projects: projects.filter((p) => p.developerId === 5),
   },
 ];
 
