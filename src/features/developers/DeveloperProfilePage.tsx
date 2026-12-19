@@ -7,6 +7,7 @@ import { trackEvent } from "@/lib/track";
 import { DEVELOPERS_PATH, developerHref, sectionHref } from "@/utils/routes";
 import { Breadcrumbs } from "./Breadcrumbs";
 import { ContactCTA } from "./ContactCTA";
+import { DeveloperContact } from "./DeveloperContact";
 import { CoverArt, Monogram } from "./CoverArt";
 import { DevelopersMap } from "./DevelopersMap";
 import { NotFound } from "./NotFound";
@@ -60,34 +61,6 @@ export function DeveloperProfilePage({ slug }: { slug: string }) {
   if (!developer || !stats || !grouped) {
     return <NotFound kind="developer" slug={slug} />;
   }
-
-  const contactItems = [
-    developer.contactInfo.phone
-      ? { label: "تلفن", value: developer.contactInfo.phone, href: `tel:${developer.contactInfo.phone}` }
-      : null,
-    developer.contactInfo.phone2
-      ? { label: "تلفن ۲", value: developer.contactInfo.phone2, href: `tel:${developer.contactInfo.phone2}` }
-      : null,
-    developer.contactInfo.telegram
-      ? {
-          label: "تلگرام",
-          value: developer.contactInfo.telegram,
-          href: developer.contactInfo.telegram.startsWith("http")
-            ? developer.contactInfo.telegram
-            : `https://t.me/${developer.contactInfo.telegram.replace(/^@/, "")}`,
-        }
-      : null,
-    developer.contactInfo.instagram
-      ? {
-          label: "اینستاگرام",
-          value: developer.contactInfo.instagram,
-          href: `https://instagram.com/${developer.contactInfo.instagram.replace(/^@/, "")}`,
-        }
-      : null,
-    developer.contactInfo.website
-      ? { label: "وب‌سایت", value: developer.contactInfo.website, href: developer.contactInfo.website }
-      : null,
-  ].filter(Boolean) as { label: string; value: string; href: string }[];
 
   return (
     <div className="min-h-screen bg-navy-950">
@@ -224,41 +197,6 @@ export function DeveloperProfilePage({ slug }: { slug: string }) {
                   </p>
                 ))}
               </div>
-
-              {developer.source && (
-                <p className="mt-5 text-[11.5px] leading-[2] text-mist-500">
-                  منبع اطلاعات:{" "}
-                  <a
-                    href={developer.source.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-gold-400 transition-colors hover:text-gold-300"
-                  >
-                    {developer.source.label}
-                  </a>
-                </p>
-              )}
-
-              {contactItems.length > 0 && (
-                <div className="mt-6 border-t border-white/[0.07] pt-5">
-                  <h3 className="text-[13.5px] font-bold text-white">اطلاعات تماس سازنده</h3>
-                  <ul className="mt-3 flex flex-wrap gap-2">
-                    {contactItems.map((item) => (
-                      <li key={item.label}>
-                        <a
-                          href={item.href}
-                          target={item.href.startsWith("http") ? "_blank" : undefined}
-                          rel={item.href.startsWith("http") ? "noopener noreferrer" : undefined}
-                          className="inline-flex items-center gap-2 rounded-xl border border-white/[0.09] bg-white/[0.03] px-3 py-2 text-[12px] text-mist-300 transition-colors hover:border-gold-500/40 hover:text-white"
-                        >
-                          <span className="text-[10.5px] text-mist-500">{item.label}</span>
-                          <span dir="auto">{item.value}</span>
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
             </div>
 
             <aside className="rounded-[22px] border border-white/[0.09] bg-navy-900/70 p-5">
@@ -292,6 +230,9 @@ export function DeveloperProfilePage({ slug }: { slug: string }) {
           </div>
         </section>
 
+        {/* ── تماس تعاملی با سازنده ── */}
+        <DeveloperContact developer={developer} />
+
         {/* ── نقشهٔ پروژه‌های سازنده ── */}
         {mapProjects.length > 0 && (
           <section aria-labelledby="developer-map-title" className="py-6 sm:py-8">
@@ -302,7 +243,7 @@ export function DeveloperProfilePage({ slug }: { slug: string }) {
                   id="developer-map-title"
                   className="mt-2 text-[18px] leading-[1.5] font-black text-white sm:text-[22px]"
                 >
-                  موقعیت پروژه‌ها روی نقشهٔ نمایشی
+                  موقعیت پروژه‌ها روی نقشه
                 </h2>
                 <p className="mt-2 max-w-2xl text-[12.5px] leading-[2] text-mist-400">
                   برای دیدن جزئیات هر پروژه، روی پین آن بزنید.

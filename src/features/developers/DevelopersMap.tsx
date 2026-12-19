@@ -114,13 +114,11 @@ export function DevelopersMap({
   selectedId,
   onSelect,
   title = "موقعیت پروژه‌ها",
-  hint,
 }: {
   items: MapProject[];
   selectedId?: number;
   onSelect?: (id: number) => void;
   title?: string;
-  hint?: string;
 }) {
   const gradientId = useId().replace(/:/g, "");
   const [hoverId, setHoverId] = useState<number | null>(null);
@@ -138,16 +136,13 @@ export function DevelopersMap({
           </span>
           {title}
         </div>
-        <span className="rounded-full border border-gold-500/30 bg-gold-500/[0.08] px-2.5 py-0.5 text-[10px] font-semibold text-gold-300">
-          نقشهٔ نمایشی
-        </span>
       </div>
 
       <div className="relative">
         <svg
           viewBox={`0 0 ${VIEW_W} ${VIEW_H}`}
           role="group"
-          aria-label={`${title}؛ نقشه نمایشی، برای دیدن جزئیات روی پین بزنید`}
+          aria-label={`${title}؛ برای دیدن جزئیات روی پین بزنید`}
           className="block w-full"
           style={{ aspectRatio: `${VIEW_W} / ${VIEW_H}` }}
         >
@@ -325,7 +320,7 @@ export function DevelopersMap({
 
         {items.length === 0 && (
           <p className="absolute inset-0 grid place-items-center px-6 text-center text-[12.5px] text-mist-500">
-            پروژه‌ای با موقعیت نمایشی ثبت نشده است.
+            هنوز پروژه‌ای روی این نقشه ثبت نشده است.
           </p>
         )}
 
@@ -380,10 +375,6 @@ export function DevelopersMap({
             پیش‌فروش
           </span>
         </div>
-        <p className="mt-2 text-[10.5px] leading-[1.9] text-mist-500/90">
-          {hint ??
-            "پینها از روی نقشهٔ پروژه‌های فعال استخراج شده‌اند؛ زمینهٔ نقشه نمایشی است و دقت جغرافیایی ندارد."}
-        </p>
       </div>
     </div>
   );

@@ -287,15 +287,11 @@ export function ProjectDetailPage({ slug }: { slug: string }) {
               {project.mapPoint && (
                 <div className="rounded-[22px] border border-white/[0.09] bg-navy-900/70 p-5">
                   <h2 className="text-[13.5px] font-bold text-white">موقعیت روی نقشه</h2>
-                  <p className="mt-1.5 text-[11.5px] leading-[2] text-mist-500">
-                    موقعیت نمایشی است و به مکان واقعی اشاره ندارد.
-                  </p>
                   <div className="mt-3">
                     <DevelopersMap
                       items={[{ project, developerName: developer.name }]}
                       selectedId={project.id}
                       title="موقعیت پروژه"
-                      hint="پین این پروژه صرفاً جهت نمایش است."
                     />
                   </div>
                 </div>
