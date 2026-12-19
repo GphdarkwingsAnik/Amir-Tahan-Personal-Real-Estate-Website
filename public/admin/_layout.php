@@ -32,6 +32,7 @@ function admin_head(string $title, bool $nav = true, string $active = '', string
       <nav class="nav" aria-label="منوی پنل">
         <a href="/admin/" class="<?= $active === 'dashboard' ? 'active' : '' ?>">داشبورد</a>
         <a href="/admin/leads.php" class="<?= $active === 'leads' ? 'active' : '' ?>">سرنخ‌ها</a>
+        <a href="/admin/developers.php" class="<?= $active === 'developers' ? 'active' : '' ?>">سازندگان</a>
         <a href="/admin/settings.php" class="<?= $active === 'settings' ? 'active' : '' ?>">تنظیمات</a>
         <form class="inline-form" method="post" action="/admin/logout.php">
           <input type="hidden" name="csrf" value="<?= at_h(admin_csrf()) ?>">

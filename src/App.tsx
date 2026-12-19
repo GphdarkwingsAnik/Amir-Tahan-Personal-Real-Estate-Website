@@ -13,6 +13,7 @@ import { FloatingContact } from "@/components/FloatingContact/FloatingContact";
 import { RentalTeaser } from "@/features/rental/RentalTeaser";
 import { ValuationTeaser } from "@/features/valuation/ValuationTeaser";
 import { DevelopersTeaser } from "@/features/developers/DevelopersTeaser";
+import { initDevelopersData } from "@/features/developers/store";
 import { scrollToSection } from "@/hooks/useSiteHooks";
 import type { RequestTopic } from "@/data/content";
 import {
@@ -71,8 +72,17 @@ function ToolLoading() {
 }
 
 export default function App() {
+  // نسخهٔ دادهٔ زندهٔ سازندگان: با رسیدن پاسخ /api/developers.php ری‌رندر می‌شود
+  // تا رکوردهای ذخیره‌شده در پنل ادمین جایگزین دادهٔ بستهبندی‌شده شوند.
+  const [, setLiveVersion] = useState(0);
+
   useEffect(() => {
     trackPageview();
+    void initDevelopersData().then((updated) => {
+      if (updated) {
+        setLiveVersion((version) => version + 1);
+      }
+    });
   }, []);
 
   if (isProjectDetailRoute()) {

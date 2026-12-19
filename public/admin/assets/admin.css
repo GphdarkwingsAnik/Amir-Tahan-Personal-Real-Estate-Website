@@ -381,7 +381,10 @@ input[type="text"],
 input[type="password"],
 input[type="url"],
 input[type="email"],
-input[type="search"] {
+input[type="search"],
+input[type="number"],
+select,
+textarea {
   width: 100%;
   border: 1px solid rgba(255, 255, 255, 0.14);
   background: rgba(11, 18, 32, 0.7);
@@ -394,8 +397,45 @@ input[type="search"] {
   transition: border-color 0.2s;
 }
 
-input:focus {
+input:focus,
+select:focus,
+textarea:focus {
   border-color: rgba(233, 197, 46, 0.65);
+}
+
+select option {
+  background: #0b1220;
+  color: #fff;
+}
+
+textarea {
+  min-height: 92px;
+  resize: vertical;
+  line-height: 1.9;
+}
+
+label.check {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--mist-300);
+  margin-bottom: 14px;
+  margin-inline-start: 18px;
+  cursor: pointer;
+}
+
+label.check input {
+  width: auto;
+  margin: 0;
+  accent-color: var(--gold);
+}
+
+.fields-2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 0 18px;
 }
 
 .btn {
