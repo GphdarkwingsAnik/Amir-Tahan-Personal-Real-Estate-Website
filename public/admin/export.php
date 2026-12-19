@@ -11,6 +11,8 @@ if (!admin_logged_in()) {
 }
 
 $search = at_clean_text($_GET['q'] ?? '', 60);
+$tool = in_array($_GET['tool'] ?? '', ['rental', 'valuation'], true) ? (string) $_GET['tool'] : '';
+$toolLabels = ['rental' => 'رهن و اجاره', 'valuation' => 'قیمت ملک'];
 
 try {
     $db = at_db();
@@ -22,10 +24,18 @@ try {
 
 $where = '';
 $params = [];
+$conditions = [];
 if ($search !== '') {
-    $where = ' WHERE phone LIKE ? OR area LIKE ? OR neighborhood LIKE ? OR summary LIKE ?';
+    $conditions[] = '(phone LIKE ? OR area LIKE ? OR neighborhood LIKE ? OR summary LIKE ?)';
     $like = '%' . $search . '%';
-    $params = [$like, $like, $like, $like];
+    array_push($params, $like, $like, $like, $like);
+}
+if ($tool !== '') {
+    $conditions[] = 'tool = ?';
+    $params[] = $tool;
+}
+if ($conditions) {
+    $where = ' WHERE ' . implode(' AND ', $conditions);
 }
 
 $stmt = $db->prepare('SELECT * FROM leads' . $where . ' ORDER BY id DESC');
@@ -46,6 +56,7 @@ fputcsv($out, [
     'شناسه',
     'زمان (UTC)',
     'زمان (تهران)',
+    'نوع',
     'شماره تماس',
     'محدوده',
     'محله',
@@ -59,6 +70,7 @@ while ($row = $stmt->fetch()) {
         $row['id'],
         $row['ts'],
         at_tehran((string) $row['ts']),
+        $toolLabels[(string) ($row['tool'] ?? 'valuation')] ?? 'قیمت ملک',
         $row['phone'],
         $row['area'],
         $row['neighborhood'],

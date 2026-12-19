@@ -109,6 +109,7 @@ $uniques7 = (int) admin_scalar($db, "SELECT COUNT(DISTINCT visitor) FROM events 
 $leads7 = (int) admin_scalar($db, 'SELECT COUNT(*) FROM leads WHERE day >= ?', [$start7]);
 $views30 = (int) admin_scalar($db, "SELECT COUNT(*) FROM events WHERE name = 'pageview' AND day >= ?", [$start30]);
 $leads30 = (int) admin_scalar($db, 'SELECT COUNT(*) FROM leads WHERE day >= ?', [$start30]);
+$leads7Rental = (int) admin_scalar($db, "SELECT COUNT(*) FROM leads WHERE day >= ? AND tool = 'rental'", [$start7]);
 $conversion7 = $views7 > 0 ? $leads7 / $views7 * 100 : 0;
 
 /* سری ۳۰ روزه */
@@ -269,7 +270,7 @@ $recentLeads = $q('SELECT * FROM leads ORDER BY id DESC LIMIT 6');
   <div class="kpi">
     <div class="label">سرنخ امروز</div>
     <div class="num"><?= at_fa(number_format($leadsToday)) ?></div>
-    <div class="sub">۷ روز: <?= at_fa(number_format($leads7)) ?> | ۳۰ روز: <?= at_fa(number_format($leads30)) ?></div>
+    <div class="sub">۷ روز: <?= at_fa(number_format($leads7)) ?> | ۳۰ روز: <?= at_fa(number_format($leads30)) ?> | رهن و اجارهٔ ۷ روز: <?= at_fa(number_format($leads7Rental)) ?></div>
   </div>
   <div class="kpi">
     <div class="label">نرخ تبدیل (۷ روز)</div>
@@ -339,6 +340,7 @@ $recentLeads = $q('SELECT * FROM leads ORDER BY id DESC LIMIT 6');
         <thead>
           <tr>
             <th>زمان (تهران)</th>
+            <th>نوع</th>
             <th>شماره تماس</th>
             <th>محدوده / محله</th>
             <th>برآورد / ودیعه (تومان)</th>
@@ -349,6 +351,7 @@ $recentLeads = $q('SELECT * FROM leads ORDER BY id DESC LIMIT 6');
           <?php foreach ($recentLeads as $lead): ?>
             <tr>
               <td><?= at_fa(at_tehran((string) $lead['ts'])) ?></td>
+              <td><span class="badge"><?= (isset($lead['tool']) && $lead['tool'] === 'rental') ? 'رهن و اجاره' : 'قیمت ملک' ?></span></td>
               <td><a class="phone" href="tel:<?= at_h($lead['phone']) ?>"><?= at_h($lead['phone']) ?></a></td>
               <td><?= at_h($lead['area'] !== '' && $lead['neighborhood'] !== '' ? $lead['area'] . '، ' . $lead['neighborhood'] : $lead['area'] . $lead['neighborhood']) ?></td>
               <td><?= $lead['estimate'] > 0 ? at_num($lead['estimate']) : '—' ?></td>

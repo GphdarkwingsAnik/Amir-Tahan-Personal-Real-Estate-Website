@@ -165,6 +165,31 @@ function at_db(): PDO
     );
     $pdo->exec('CREATE INDEX IF NOT EXISTS idx_leads_day ON leads (day)');
 
+    /* ستون tool (rental | valuation) — تفکیک سرنخ‌های «رهن و اجاره» از «قیمت ملک».
+     * در اولین درخواست پس از ارتقا اضافه می‌شود و ردیف‌های قدیمی از روی رویداد
+     * lead_submit همان لحظه (meta.tool یا صفحهٔ /ejare/) بازطبقه‌بندی می‌شوند. */
+    $hasTool = false;
+    foreach ($pdo->query('PRAGMA table_info(leads)') as $column) {
+        if (($column['name'] ?? '') === 'tool') {
+            $hasTool = true;
+            break;
+        }
+    }
+    if (!$hasTool) {
+        $pdo->exec("ALTER TABLE leads ADD COLUMN tool TEXT NOT NULL DEFAULT 'valuation'");
+        $pdo->exec('CREATE INDEX IF NOT EXISTS idx_leads_tool_day ON leads (tool, day)');
+        $pdo->exec(
+            "UPDATE leads SET tool = 'rental'
+             WHERE tool = 'valuation'
+               AND EXISTS (
+                   SELECT 1 FROM events e
+                   WHERE e.name = 'lead_submit'
+                     AND e.ts = leads.ts
+                     AND (e.meta LIKE '%\"tool\":\"rental\"%' OR e.page = '/ejare/')
+               )"
+        );
+    }
+
     $pdo->exec(
         'CREATE TABLE IF NOT EXISTS login_attempts (
             id INTEGER PRIMARY KEY AUTOINCREMENT,

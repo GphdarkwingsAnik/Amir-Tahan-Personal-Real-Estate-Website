@@ -132,8 +132,8 @@ try {
     $ts = at_now_utc();
 
     $db->prepare(
-        'INSERT INTO leads (ts, day, phone, area, neighborhood, estimate, summary, ip, ua)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)'
+        'INSERT INTO leads (ts, day, phone, area, neighborhood, estimate, summary, tool, ip, ua)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
     )->execute([
         $ts,
         $day,
@@ -142,6 +142,7 @@ try {
         $neighborhood,
         $estimateInt,
         $summary,
+        $isRental ? 'rental' : 'valuation',
         at_client_ip(),
         at_ua(),
     ]);
