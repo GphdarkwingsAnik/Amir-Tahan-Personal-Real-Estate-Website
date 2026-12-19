@@ -6,9 +6,9 @@ import { formatRent, formatShortToman } from "./estimate";
 const EASE = [0.22, 1, 0.36, 1] as const;
 
 const sample = {
-  full: 1_350_000_000,
-  balanced: { rahn: 810_000_000, rent: 16_200_000 },
-  light: { rahn: 270_000_000, rent: 32_400_000 },
+  full: 1_130_000_000,
+  balanced: { rahn: 680_000_000, rent: 13_500_000 },
+  light: { rahn: 225_000_000, rent: 27_000_000 },
 };
 
 export function RentalTeaser() {
