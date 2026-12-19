@@ -184,6 +184,18 @@ export function estimateRental(form: RentalForm): RentalResult | null {
       "وضعیت تحویل",
       form.furnishing === "full" ? 1.09 : form.furnishing === "semi" ? 1.04 : 1,
     ),
+    // جزئی از پریمیوم تعمیرات (۵ تا ۱۵ درصد اجاره) — پارکت و کابینت چوبی
+    // رو به بالا، موکت و کابینت فلزی رو به پایین؛ سرامیک و ام‌دی‌اف مبنا.
+    factor(
+      "flooring",
+      "جنس کف",
+      form.flooring === "parquet" ? 1.04 : form.flooring === "moquette" ? 0.96 : 1,
+    ),
+    factor(
+      "cabinet",
+      "جنس کابینت",
+      form.cabinet === "wood" ? 1.03 : form.cabinet === "metal" ? 0.97 : 1,
+    ),
   ];
 
   const totalFactor = factors.reduce((product, item) => product * item.multiplier, 1);
