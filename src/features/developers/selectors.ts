@@ -45,6 +45,22 @@ export function featuredDevelopers(): Developer[] {
   return mockDevelopers.filter((item) => item.featured).slice(0, 3);
 }
 
+export interface DirectoryStats {
+  developers: number;
+  projects: number;
+  specialties: number;
+}
+
+/** آمار سراسری فهرست سازندگان — همیشه از روی دادهٔ ثبت‌شده محاسبه می‌شود. */
+export function directoryStats(): DirectoryStats {
+  const specialties = new Set(mockDevelopers.flatMap((item) => item.specialties));
+  return {
+    developers: mockDevelopers.length,
+    projects: mockDevelopers.reduce((total, item) => total + item.projects.length, 0),
+    specialties: specialties.size,
+  };
+}
+
 export function developerCities(): string[] {
   return mockCities;
 }

@@ -127,8 +127,11 @@ async function main() {
   check("آمار پروژه‌ها", (await page.getByText("آمار پروژه‌ها").count()) === 1);
   check("بخش وضعیت پروژه", (await page.getByRole("heading", { name: /پروژه‌های (تکمیل‌شده|در حال اجرا|پیش‌فروش)/ }).count()) >= 1);
   check("پین روی نقشه", (await page.locator('g[role="button"][aria-label^="نمایش جزئیات"]').count()) >= 2);
-  check("برچسب نقشهٔ نمایشی", (await page.getByText("نقشهٔ نمایشی").count()) >= 1);
-  check("منبع اطلاعات", (await page.getByText("منبع اطلاعات").count()) === 1);
+  check("بدون برچسب نقشهٔ نمایشی", (await page.getByText("نقشهٔ نمایشی").count()) === 0);
+  check("بدون یادداشت منبع اطلاعات", (await page.getByText("منبع اطلاعات").count()) === 0);
+  check("پنل تماس تعاملی سازنده", (await page.locator('a[href^="tel:"]').count()) >= 1);
+  check("دکمهٔ کپی شماره", (await page.getByRole("button", { name: /کپی شماره/ }).count()) === 1);
+  check("کانال اینستاگرام سازنده", (await page.locator('a[href*="instagram.com"]').count()) >= 1);
   await page.screenshot({ path: path.join(SHOTS, "03-profile.png"), fullPage: true });
 
   const pin = page.locator('g[role="button"][aria-label^="نمایش جزئیات"]').first();
@@ -178,7 +181,15 @@ async function main() {
   console.log("\n[6] ناوبری سایت");
   await page.goto(`${base}/`, { waitUntil: "networkidle" });
   await page.waitForSelector("#developers-teaser-title");
-  check("کارد معرفی در خانه", (await page.locator("#developers-teaser-title").count()) === 1);
+  check("بخش مستقل سازندگان در خانه", (await page.locator("#developers-teaser-title").count()) === 1);
+  check(
+    "نوار آمار محاسبه‌شده",
+    (await page.locator('section[aria-labelledby="developers-teaser-title"] dl').count()) === 1,
+  );
+  check(
+    "کارت سازندگان منتخب",
+    (await page.locator('section[aria-labelledby="developers-teaser-title"] a[href^="/developers/"]').count()) >= 3,
+  );
   check("لینک هدر", (await page.locator('header a[href="/developers/"]').count()) >= 1);
   check("لینک فوتر", (await page.locator('footer a[href="/developers/"]').count()) >= 1);
   await page.screenshot({ path: path.join(SHOTS, "06-home-teaser.png"), fullPage: false });
