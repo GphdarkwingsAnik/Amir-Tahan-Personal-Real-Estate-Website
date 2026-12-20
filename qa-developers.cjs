@@ -156,6 +156,38 @@ async function main() {
     "یادداشت وضعیت گزارش‌شده",
     (await page.getByText("تأیید نشده").count()) >= 1,
   );
+  check(
+    "کاور واقعی طحان از پستهای رسمی",
+    (await page.locator('img[src*="/developers/tahan/"]').count()) >= 1,
+  );
+  check(
+    "گالری تصاویر طحان",
+    (await page.getByRole("heading", { name: "گالری تصاویر" }).count()) === 1,
+  );
+
+  console.log("\n[3c] پروفایل گروه ماکان (گزارش پژوهشی)");
+  await page.goto(`${base}/developers/makan-group/`, { waitUntil: "networkidle" });
+  await page.waitForSelector("h1");
+  check("نام ماکان در h1", (await page.locator("h1").first().innerText()).includes("ماکان"));
+  check(
+    "کاور واقعی ماکان از پستهای رسمی",
+    (await page.locator('img[src*="/developers/makan/"]').count()) >= 1,
+  );
+  check(
+    "گالری تصاویر ماکان",
+    (await page.getByRole("heading", { name: "گالری تصاویر" }).count()) === 1,
+  );
+  check("اینستاگرام ماکان", (await page.locator('a[href*="makan_constructionn"]').count()) >= 1);
+  check(
+    "پروژههای ماکان در پروفایل",
+    (await page.locator('a[href^="/projects/"]').count()) >= 2,
+  );
+  check("هشدار تفکیک ماکان هومز", (await page.getByText("ماکان هومز").count()) >= 1);
+  check(
+    "بدون شماره تماس ساختگی",
+    (await page.locator('section[aria-labelledby="developer-contact-title"] a[href^="tel:"]').count()) === 0,
+  );
+  await page.screenshot({ path: path.join(SHOTS, "03c-makan.png"), fullPage: true });
 
   console.log("\n[4] صفحهٔ جزئیات پروژه");
   await page.goto(`${base}/projects/hashemieh-91/`, { waitUntil: "networkidle" });
@@ -192,6 +224,19 @@ async function main() {
     "برچسب منبع",
     (await page.getByText("منبع: پست رسمی سازنده").count()) === 1,
   );
+
+  await page.goto(`${base}/projects/falahi-27/`, { waitUntil: "networkidle" });
+  await page.waitForSelector("h1");
+  check("نام پروژه در h1", (await page.locator("h1").first().innerText()).includes("فلاحی"));
+  check(
+    "کاور از پست رسمی خود پروژه",
+    (await page.locator('img[src*="/developers/tahan/Czgxod5teJ_"]').count()) === 1,
+  );
+  check(
+    "برچسب شفافیت تصویر پروژه",
+    (await page.getByText("تصویر از پست رسمی همین پروژه").count()) >= 1,
+  );
+  await page.screenshot({ path: path.join(SHOTS, "04b-report-project.png"), fullPage: true });
 
   console.log("\n[5] صفحهٔ ۴۰۴ داخلی");
   await page.goto(`${base}/developers/does-not-exist/`, { waitUntil: "networkidle" });
