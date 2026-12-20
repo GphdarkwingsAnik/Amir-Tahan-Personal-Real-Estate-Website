@@ -164,6 +164,14 @@ async function main() {
     "گالری تصاویر طحان",
     (await page.getByRole("heading", { name: "گالری تصاویر" }).count()) === 1,
   );
+  check(
+    "نقشهٔ پروژههای طحان",
+    (await page.getByRole("heading", { name: "موقعیت پروژه‌ها روی نقشه" }).count()) === 1,
+  );
+  check(
+    "پین روی نقشه طحان",
+    (await page.locator('g[role="button"][aria-label^="نمایش جزئیات"]').count()) >= 3,
+  );
 
   console.log("\n[3c] پروفایل گروه ماکان (گزارش پژوهشی)");
   await page.goto(`${base}/developers/makan-group/`, { waitUntil: "networkidle" });
@@ -176,6 +184,14 @@ async function main() {
   check(
     "گالری تصاویر ماکان",
     (await page.getByRole("heading", { name: "گالری تصاویر" }).count()) === 1,
+  );
+  check(
+    "نقشهٔ پروژههای ماکان",
+    (await page.getByRole("heading", { name: "موقعیت پروژه‌ها روی نقشه" }).count()) === 1,
+  );
+  check(
+    "پین روی نقشه ماکان",
+    (await page.locator('g[role="button"][aria-label^="نمایش جزئیات"]').count()) >= 2,
   );
   check("اینستاگرام ماکان", (await page.locator('a[href*="makan_constructionn"]').count()) >= 1);
   check(
