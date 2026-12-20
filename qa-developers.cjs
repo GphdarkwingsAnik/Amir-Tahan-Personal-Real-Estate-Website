@@ -84,9 +84,9 @@ async function main() {
   );
   check("canonical", (await page.locator('link[rel="canonical"]').getAttribute("href")) === `${base.replace("http://localhost:4331", "https://tahanam.info")}/developers/`);
   check("هدر سربرگ", (await page.locator("h1").first().innerText()).includes("سازندگان"));
-  check("کارت سازندگان ≥ ۴", (await page.locator("#developers-list article").count()) >= 4);
+  check("کارت سازندگان ≥ ۳", (await page.locator("#developers-list article").count()) >= 3);
   check("بخش سازندگان منتخب", (await page.locator("#featured-developers-title").count()) === 1);
-  check("لینک پروفایل در کارت", (await page.locator('a[href^="/developers/"]').count()) >= 4);
+  check("لینک پروفایل در کارت", (await page.locator('a[href^="/developers/"]').count()) >= 3);
   check("بدون فرم تماس", (await page.locator('form input[type="tel"], form textarea').count()) === 0);
   await page.screenshot({ path: path.join(SHOTS, "01-list.png"), fullPage: true });
 
@@ -106,7 +106,7 @@ async function main() {
   const citySelect = page.locator("select").first();
   await citySelect.selectOption({ label: "مشهد" });
   await page.waitForTimeout(250);
-  check("فیلتر شهر", (await page.locator("#developers-list article").count()) === 4);
+  check("فیلتر شهر", (await page.locator("#developers-list article").count()) === 3);
 
   const specialtySelect = page.locator("select").nth(1);
   await specialtySelect.selectOption({ label: "بازسازی" });
@@ -139,12 +139,22 @@ async function main() {
   await page.waitForTimeout(300);
   check("کارت جزئیات پین باز می‌شود", (await page.locator('a[href^="/projects/"]').count()) >= 1);
 
-  console.log("\n[3b] پروفایل بدون پروژه");
-  await page.goto(`${base}/developers/santsazeh-group/`, { waitUntil: "networkidle" });
+  console.log("\n[3b] پروفایل گروه طحان (گزارش پژوهشی)");
+  await page.goto(`${base}/developers/tahan-group/`, { waitUntil: "networkidle" });
   await page.waitForSelector("h1");
+  check("نام طحان در h1", (await page.locator("h1").first().innerText()).includes("طحان"));
+  check("شماره تماس منتشرشده", (await page.locator('a[href^="tel:"]').count()) >= 1);
   check(
-    "پیام خالی بودن پروژهها",
-    (await page.getByText("هنوز پروژه‌ای برای این سازنده ثبت نشده است").count()) === 1,
+    "کانال اینستاگرام طحان",
+    (await page.locator('a[href*="tahan.building.group"]').count()) >= 1,
+  );
+  check(
+    "پروژههای طحان در پروفایل",
+    (await page.locator('a[href^="/projects/"]').count()) >= 3,
+  );
+  check(
+    "یادداشت وضعیت گزارش‌شده",
+    (await page.getByText("تأیید نشده").count()) >= 1,
   );
 
   console.log("\n[4] صفحهٔ جزئیات پروژه");
@@ -169,6 +179,19 @@ async function main() {
     (await page.getByRole("heading", { name: "گالری تصاویر" }).count()) === 1,
   );
   await page.screenshot({ path: path.join(SHOTS, "04-project.png"), fullPage: true });
+
+  console.log("\n[4b] منبع پروژههای گزارشی");
+  await page.goto(`${base}/projects/adib-9/`, { waitUntil: "networkidle" });
+  await page.waitForSelector("h1");
+  check("نام پروژه در h1", (await page.locator("h1").first().innerText()).includes("ادیب"));
+  check(
+    "لینک منبع پروژه (پست رسمی)",
+    (await page.locator('a[href*="instagram.com"][href*="C2kY_lENBCO"]').count()) === 1,
+  );
+  check(
+    "برچسب منبع",
+    (await page.getByText("منبع: پست رسمی سازنده").count()) === 1,
+  );
 
   console.log("\n[5] صفحهٔ ۴۰۴ داخلی");
   await page.goto(`${base}/developers/does-not-exist/`, { waitUntil: "networkidle" });
@@ -202,7 +225,7 @@ async function main() {
     if (message.type() === "error") mobileErrors.push(message.text());
   });
   mpage.on("pageerror", (error) => mobileErrors.push(String(error)));
-  for (const url of ["/developers/", "/developers/santsazeh-group/", "/projects/amozegar-74/"]) {
+  for (const url of ["/developers/", "/developers/tahan-group/", "/projects/amozegar-74/"]) {
     await mpage.goto(`${base}${url}`, { waitUntil: "networkidle" });
     await mpage.waitForSelector("h1");
     const overflow = await mpage.evaluate(

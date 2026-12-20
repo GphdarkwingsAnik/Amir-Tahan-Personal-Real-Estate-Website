@@ -337,6 +337,7 @@ function dev_read_project(): array
         'description' => dev_multiline($_POST['p_description'] ?? '', 4000),
         'coverImage' => dev_str($_POST['p_coverImage'] ?? '', 400),
         'coverNote' => dev_str($_POST['p_coverNote'] ?? '', 200),
+        'sourceUrl' => dev_str($_POST['p_sourceUrl'] ?? '', 400),
         'buildingType' => dev_str($_POST['p_buildingType'] ?? '', 80),
         'floors' => dev_str($_POST['p_floors'] ?? '', 40),
         'units' => dev_str($_POST['p_units'] ?? '', 40),
@@ -391,7 +392,7 @@ function dev_project_record(array $values, int $id, int $developerId): array
         'isSample' => $values['isSample'],
     ];
     $optional = [
-        'location', 'coverImage', 'coverNote', 'buildingType', 'floors', 'units',
+        'location', 'coverImage', 'coverNote', 'sourceUrl', 'buildingType', 'floors', 'units',
         'area', 'startDate', 'estimatedCompletionDate', 'completionDate',
     ];
     foreach ($optional as $key) {
@@ -463,7 +464,7 @@ function dev_blank_project(): array
     return [
         'name' => '', 'slug' => '', 'status' => 'under-construction', 'city' => '',
         'location' => '', 'address' => '', 'description' => '', 'coverImage' => '',
-        'coverNote' => '', 'buildingType' => '', 'floors' => '', 'units' => '',
+        'coverNote' => '', 'sourceUrl' => '', 'buildingType' => '', 'floors' => '', 'units' => '',
         'area' => '', 'startDate' => '', 'estimatedCompletionDate' => '',
         'completionDate' => '', 'mapX' => '', 'mapY' => '', 'gallery' => '',
         'isSample' => false,
@@ -483,6 +484,7 @@ function dev_project_to_form(array $record): array
     $form['description'] = (string) ($record['description'] ?? '');
     $form['coverImage'] = (string) ($record['coverImage'] ?? '');
     $form['coverNote'] = (string) ($record['coverNote'] ?? '');
+    $form['sourceUrl'] = (string) ($record['sourceUrl'] ?? '');
     $form['buildingType'] = (string) ($record['buildingType'] ?? '');
     $form['floors'] = (string) ($record['floors'] ?? '');
     $form['units'] = (string) ($record['units'] ?? '');
@@ -945,6 +947,7 @@ admin_head('سازندگان', true, 'developers');
       <?php dev_field('p_completionDate', 'تاریخ تکمیل', $project['completionDate']); ?>
       <?php dev_field('p_coverImage', 'نشانی تصویر کاور', $project['coverImage'], 'text', 'ltr'); ?>
       <?php dev_field('p_coverNote', 'برچسب تصویر (مثلاً تصویر از گالری سازنده)', $project['coverNote']); ?>
+      <?php dev_field('p_sourceUrl', 'لینک منبع (پست رسمی سازنده)', $project['sourceUrl'], 'text', 'ltr'); ?>
       <?php dev_field('p_mapX', 'مختصات x نقشه (۰ تا ۱۰۰)', $project['mapX']); ?>
       <?php dev_field('p_mapY', 'مختصات y نقشه (۰ تا ۱۰۰)', $project['mapY']); ?>
     </div>

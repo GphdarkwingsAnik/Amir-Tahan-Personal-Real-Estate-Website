@@ -193,6 +193,31 @@ export function ProjectDetailPage({ slug }: { slug: string }) {
                   ))}
                 </div>
 
+                {project.sourceUrl && (
+                  <a
+                    href={project.sourceUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-4 inline-flex items-center gap-2 rounded-xl border border-white/[0.09] bg-white/[0.03] px-3.5 py-2.5 text-[12px] font-semibold text-gold-300 transition-colors hover:border-gold-500/45"
+                  >
+                    منبع: پست رسمی سازنده
+                    <svg
+                      viewBox="0 0 24 24"
+                      className="h-3.5 w-3.5"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+                      <path d="M15 3h6v6" />
+                      <path d="M10 14 21 3" />
+                    </svg>
+                  </a>
+                )}
+
                 <div className="mt-5 grid gap-3 sm:grid-cols-2">
                   <div className="rounded-xl border border-white/[0.07] bg-white/[0.025] px-3.5 py-3">
                     <span className="text-[10.5px] text-mist-500">شهر</span>
@@ -257,7 +282,7 @@ export function ProjectDetailPage({ slug }: { slug: string }) {
                   })}
                 </ol>
                 <p className="mt-3 text-[10.5px] leading-[1.9] text-mist-500">
-                  وضعیت فعلی: {PROJECT_STATUS_LABELS[project.status]}.
+                  وضعیت ثبت‌شده: {PROJECT_STATUS_LABELS[project.status]}.
                 </p>
               </div>
             </div>
