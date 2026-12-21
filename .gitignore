@@ -4,6 +4,7 @@ shots/
 shots-rental/
 shots-developers/
 shots-builders/
+shots-magazine/
 scripts/map/.cache/
 *.local
 .env

@@ -1,0 +1,109 @@
+/* استایل ویرایشگر مقالهٔ مجله — تکمیل‌کنندهٔ admin.css */
+
+.mag-editor {
+  min-height: 320px;
+  max-height: 60vh;
+  overflow-y: auto;
+  border-radius: 12px;
+  border: 1px solid rgba(167, 175, 189, 0.28);
+  background: rgba(11, 18, 32, 0.72);
+  padding: 16px 18px;
+  font-size: 15px;
+  line-height: 2.05;
+  color: #f5f6f8;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.mag-editor:focus {
+  border-color: rgba(233, 197, 46, 0.7);
+  box-shadow: 0 0 0 3px rgba(233, 197, 46, 0.12);
+}
+.mag-editor:empty::before {
+  content: "متن مقاله را اینجا بنویسید…";
+  color: rgba(167, 175, 189, 0.55);
+}
+
+.mag-editor h2 {
+  font-size: 22px;
+  margin: 26px 0 12px;
+  color: #fff;
+}
+.mag-editor h3 {
+  font-size: 18px;
+  margin: 20px 0 10px;
+  color: #f2d75b;
+}
+.mag-editor p {
+  margin: 0 0 14px;
+}
+.mag-editor ul,
+.mag-editor ol {
+  margin: 0 0 14px;
+  padding-inline-start: 26px;
+}
+.mag-editor li {
+  margin-bottom: 6px;
+}
+.mag-editor a {
+  color: #f2d75b;
+}
+.mag-editor blockquote {
+  margin: 16px 0;
+  padding: 12px 16px;
+  border-right: 3px solid #e9c52e;
+  background: rgba(20, 36, 67, 0.6);
+  border-radius: 0 10px 10px 0;
+  color: #e8ebf1;
+}
+.mag-editor table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 16px 0;
+}
+.mag-editor th,
+.mag-editor td {
+  border: 1px solid rgba(167, 175, 189, 0.28);
+  padding: 8px 10px;
+}
+.mag-editor th {
+  background: #142443;
+}
+.mag-editor img {
+  max-width: 100%;
+  border-radius: 10px;
+}
+.mag-editor figure {
+  margin: 16px 0;
+}
+.mag-editor figcaption {
+  font-size: 12px;
+  color: #a7afbd;
+  text-align: center;
+  margin-top: 6px;
+}
+
+.mag-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+  padding: 8px;
+  border-radius: 12px;
+  border: 1px solid rgba(167, 175, 189, 0.2);
+  background: rgba(13, 22, 38, 0.8);
+}
+.mag-toolbar button {
+  border: 1px solid rgba(167, 175, 189, 0.25);
+  background: rgba(255, 255, 255, 0.04);
+  color: #f5f6f8;
+  border-radius: 8px;
+  padding: 7px 11px;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+.mag-toolbar button:hover {
+  border-color: rgba(233, 197, 46, 0.55);
+  background: rgba(233, 197, 46, 0.1);
+}

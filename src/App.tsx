@@ -13,6 +13,7 @@ import { FloatingContact } from "@/components/FloatingContact/FloatingContact";
 import { RentalTeaser } from "@/features/rental/RentalTeaser";
 import { ValuationTeaser } from "@/features/valuation/ValuationTeaser";
 import { DevelopersTeaser } from "@/features/developers/DevelopersTeaser";
+import { MagazineTeaser } from "@/features/magazine/MagazineTeaser";
 import { initDevelopersData } from "@/features/developers/store";
 import { scrollToSection } from "@/hooks/useSiteHooks";
 import type { RequestTopic } from "@/data/content";
@@ -144,6 +145,7 @@ function HomePage() {
         <ValuationTeaser />
         <RentalTeaser />
         <DevelopersTeaser />
+        <MagazineTeaser />
         <About />
         <Expertise onRequest={handleRequest} />
         <Services onRequest={handleRequest} />
