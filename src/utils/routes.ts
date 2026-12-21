@@ -33,6 +33,9 @@ export const VALUATION_PATH = "/arzyabi/";
 export const RENTAL_PATH = "/ejare/";
 export const DEVELOPERS_PATH = "/developers/";
 
+/** مجلهٔ تخصصی — صفحهٔ مستقل سمت سرور (PHP) در /magazine/. */
+export const MAGAZINE_PATH = "/magazine/";
+
 /** لینک پروفایل سازنده و جزئیات پروژه — در هر دو صفحهٔ /developers/ و /projects/ کار میکند. */
 export function developerHref(slug: string): string {
   return `/developers/${slug}/`;

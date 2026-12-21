@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { AnimatePresence, motion, useScroll, useSpring } from "framer-motion";
 import { Logo } from "@/components/brand/Logo";
 import { InstagramGlyph } from "@/components/ui/BrandIcon";
-import { navSections, siteConfig, hasPhone, telHref } from "@/config/site";
+import { navSections, navPages, siteConfig, hasPhone, telHref } from "@/config/site";
 import { scrollToSection, useScrollSpy, useScrolled } from "@/hooks/useSiteHooks";
 import {
   DEVELOPERS_PATH,
@@ -106,6 +106,15 @@ export function Header() {
                 </a>
               );
             })}
+            {navPages.map((page) => (
+              <a
+                key={page.key}
+                href={page.href}
+                className="relative rounded-lg px-3.5 py-2 text-[14px] font-medium text-mist-400 transition-colors duration-300 hover:text-white"
+              >
+                {page.label}
+              </a>
+            ))}
           </nav>
 
           <div className="flex items-center gap-2.5">
@@ -285,6 +294,29 @@ export function Header() {
                       <span className={cn(active === item.id && "text-gold-400")}>{item.label}</span>
                       <span className="font-display text-[11px] tracking-[0.2em] text-mist-400/60">
                         {String(i + 1).padStart(2, "0")}
+                      </span>
+                    </a>
+                  </motion.li>
+                ))}
+                {navPages.map((page, i) => (
+                  <motion.li
+                    key={page.key}
+                    initial={{ opacity: 0, x: 24 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{
+                      delay: 0.06 + (navSections.length + i) * 0.05,
+                      duration: 0.45,
+                      ease: EASE,
+                    }}
+                    className="border-b border-white/[0.07]"
+                  >
+                    <a
+                      href={page.href}
+                      className="flex items-center justify-between py-4 text-[19px] font-bold text-mist-100 transition-colors active:text-gold-400"
+                    >
+                      <span>{page.label}</span>
+                      <span className="font-display text-[11px] tracking-[0.2em] text-mist-400/60">
+                        {String(navSections.length + i + 1).padStart(2, "0")}
                       </span>
                     </a>
                   </motion.li>

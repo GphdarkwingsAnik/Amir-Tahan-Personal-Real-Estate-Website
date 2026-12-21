@@ -4,6 +4,12 @@
 # /projects/:slug/    →  projects/index.html
 # فایلهای موجود (index.html و …) بازنویسی نمیشوند تا حلقه ایجاد نشود.
 # ---------------------------------------------------------------------------
+# مجلهٔ تخصصی — رندر سمت سرور با PHP (متا و اسکیما در HTML اولیه):
+#   /magazine/category/:slug/  →  magazine/category.php
+#   /magazine/:slug/           →  magazine/article.php
+#   /sitemap.xml               →  sitemap.php (سایت‌مپ پویا؛ اگر PHP در دسترس
+#                                 نباشد، فایل استاتیک سر جایش می‌ماند)
+# ---------------------------------------------------------------------------
 <IfModule mod_rewrite.c>
   RewriteEngine On
 
@@ -14,4 +20,14 @@
   RewriteCond %{REQUEST_FILENAME} !-f
   RewriteCond %{REQUEST_FILENAME} !-d
   RewriteRule ^projects/[^/]+/?$ projects/index.html [L,QSA]
+
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteRule ^magazine/category/[^/]+/?$ magazine/category.php [L,QSA]
+
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteRule ^magazine/[^/]+/?$ magazine/article.php [L,QSA]
+
+  RewriteRule ^sitemap\.xml$ sitemap.php [L]
 </IfModule>

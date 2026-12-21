@@ -77,6 +77,12 @@ export const navSections = [
 
 export type SectionId = (typeof navSections)[number]["id"];
 
+/**
+ * لینک صفحه‌های مستقل (خارج از بخش‌های همین صفحه) که در ناوبری اصلی
+ * در کنار بخش‌ها دیده می‌شوند. مجله با PHP سمت سرور سرو می‌شود.
+ */
+export const navPages = [{ key: "magazine", label: "مجله", href: "/magazine/" }] as const;
+
 /** تبدیل ارقام لاتین به فارسی برای نمایش */
 export function toFa(value: string | number): string {
   return String(value).replace(/\d/g, (d) => String.fromCharCode(0x06f0 + Number(d)));

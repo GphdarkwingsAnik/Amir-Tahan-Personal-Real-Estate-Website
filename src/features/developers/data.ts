@@ -1,13 +1,23 @@
 import type { Developer, Project, ProjectStatus } from "./types";
 
 /**
- * دادهٔ واقعی بخش سازندگان — منبع: صفحات عمومی «۶۱۸» (618.ir)
- * و تصویر «پروژه‌های فعال در ملکان» که از سوی کاربر ارائه شده است.
+ * دادهٔ بخش سازندگان — سه گروه ساختمانی فعال در مشهد:
+ * - ملکان: صفحات عمومی «۶۱۸» (618.ir) و تصویر «پروژه‌های فعال در ملکان»
+ *   که از سوی کاربر ارائه شده است.
+ * - طحان و ماکان: گزارش پژوهشی ۲۰ دسامبر ۲۰۲۶ بر پایهٔ ۳۲ منبع عمومی
+ *   (عمدتاً پست‌های رسمی اینستاگرام هر دو گروه).
+ *
+ * تصاویر طحان و ماکان (کاور، گالری و کاور پروژهها) از پستهای رسمی همان
+ * گروه دریافت و با نام همان پست ذخیره شدهاند؛ جایی که تصویر، پستِ خودِ
+ * پروژه نیست با برچسب «تصویر از گالری سازنده» شفافسازی میشود.
  *
  * قاعدهٔ پروژه: فقط اطلاعات منتشرشدهٔ عمومی در این فایل ثبت شده است؛
  * هیچ قیمت، آمار، زمانبندی یا مشخصات فنی بدون منبع اضافه نشده است.
  * فیلدهای اختیاریِ بدون منبع (سال تأسیس، طبقات، زیربنا و…) خالی می‌مانند
  * و رابط کاربری برای آنها حالت «در حال تکمیل» نشان می‌دهد.
+ *
+ * وضعیت پروژه‌های طحان و ماکان، وضعیتِ «گزارش‌شده در تاریخ انتشار پست» است؛
+ * وضعیت فعلی آنها تأیید نشده و لینک منبع هر پروژه در sourceUrl آمده است.
  */
 
 const STATUS: Record<string, ProjectStatus> = {
@@ -88,8 +98,192 @@ const malekanProjects: Project[] = malekanSeeds.map((seed, index) => ({
   isSample: false,
 }));
 
+/**
+ * پروژه‌های گزارش‌شدهٔ طحان و ماکان — فقط پروژه‌هایی که در گزارش برایشان
+ * وضعیتِ گزارش‌شده در زمان انتشار پست مشخص بوده ثبت شده‌اند؛ پروژه‌های
+ * «نامشخص» فعلاً در فهرست نیستند و نام آنها در توضیح سازنده آمده است.
+ * تصویر و لینک CDN مستقیم در منبع موجود نبود؛ به‌جای عکس استوک، لینک
+ * پست رسمی به‌عنوان sourceUrl ذخیره شده است.
+ */
+interface ReportSeed {
+  name: string;
+  slug: string;
+  location: string;
+  status: ProjectStatus;
+  description: string;
+  sourceUrl: string;
+  buildingType?: string;
+  floors?: string;
+  units?: string;
+  /** کاور پروژه از پست رسمی خودِ پروژه (در صورت در دسترس بودن). */
+  coverImage?: string;
+  /** برچسب شفافیت کاور: منبع تصویر را روشن میکند. */
+  coverNote?: string;
+  /** تصاویر تکمیلی گالری پروژه از پستهای رسمی. */
+  gallery?: string[];
+  /** موقعیت تقریبی پین روی نقشهٔ نمایشی پروفایل (درصدی — الگوی ملکان). */
+  mapPoint?: { x: number; y: number };
+}
+
+/**
+ * برچسبهای شفافیت تصویر: منبع هر کاور را روشن میکنند.
+ * تصاویر پروژههای طحان و ماکان از پستهای رسمی همان گروه دریافت شدهاند؛
+ * وقتی تصویر پستِ خودِ پروژه نیست، برچسب «گالری سازنده» میخورد.
+ */
+const POST_COVER_NOTE = "تصویر از پست رسمی همین پروژه";
+const GALLERY_COVER_NOTE = "تصویر از گالری سازنده";
+
+const tahanSeeds: ReportSeed[] = [
+  {
+    name: "ساختمان ادیب ۹",
+    slug: "adib-9",
+    location: "شهرک غرب — ادیب ۹",
+    status: STATUS.active,
+    buildingType: "مسکونی",
+    floors: "۴",
+    units: "۴",
+    description:
+      "زمین ۲۲۵ مترمربع؛ ۴ طبقه؛ ۴ واحد؛ هر واحد ۱۳۵ مترمربع؛ مدت اجرا ۸ ماه — مشخصات منتشرشده در پست رسمی گروه.\n\n" +
+      "این پروژه در فهرست «پروژه‌های در دست احداث» گروه معرفی شده است. وضعیت «در حال اجرا» بر اساس گزارش همان پست انتخاب شده و وضعیت فعلی پروژه تأیید نشده است.",
+    sourceUrl: "https://www.instagram.com/reel/C2kY_lENBCO/",
+    coverImage: "/developers/tahan/DD2T-68xCMB.jpg",
+    coverNote: GALLERY_COVER_NOTE,
+    mapPoint: { x: 79, y: 58 },
+  },
+  {
+    name: "فلاحی ۳۸/۱۰",
+    slug: "falahi-38-10",
+    location: "قاسم‌آباد / شهرک غرب — فلاحی",
+    status: STATUS.active,
+    buildingType: "اسکلت فولادی",
+    description:
+      "اسکلت فولادی و اجرای جوشکاری بر اساس استاندارد نظام مهندسی — گزارش پست رسمی در پاییز ۲۰۲۳.\n\n" +
+      "وضعیت «در حال اجرا» وضعیتِ گزارش‌شده در تاریخ انتشار پست است؛ وضعیت فعلی پروژه تأیید نشده است.",
+    sourceUrl: "https://www.instagram.com/reel/CzS8FYot2Tw/",
+    coverImage: "/developers/tahan/CUSaX6pDf6l.jpg",
+    coverNote: GALLERY_COVER_NOTE,
+    mapPoint: { x: 88, y: 69 },
+  },
+  {
+    name: "فلاحی ۲۷",
+    slug: "falahi-27",
+    location: "قاسم‌آباد / شهرک غرب — فلاحی",
+    status: STATUS.active,
+    units: "۱۱",
+    description:
+      "۱۱ واحد؛ واحدهای سمت حیاط ۳ خواب و واحدهای سرعقب ۲ خواب — مشخصات منتشرشده در پست رسمی.\n\n" +
+      "گزارش پست مربوط به مرحلهٔ رگه‌کردن بوده است؛ وضعیت «در حال اجرا» بر همین اساس ثبت شده و وضعیت فعلی تأیید نشده است.",
+    sourceUrl: "https://www.instagram.com/reel/Czgxod5teJ_/",
+    coverImage: "/developers/tahan/Czgxod5teJ_.jpg",
+    coverNote: POST_COVER_NOTE,
+    mapPoint: { x: 83, y: 62 },
+  },
+  {
+    name: "پروژهٔ خیابان سنجرانی",
+    slug: "sanjarani",
+    location: "سنجرانی",
+    status: STATUS.active,
+    description:
+      "گزارش اسکلت‌بندی این پروژه در ژانویهٔ ۲۰۲۵ منتشر شده؛ نوع اسکلت در منبع نامشخص است.\n\n" +
+      "وضعیت «در حال اجرا» بر اساس همان گزارش ثبت شده و وضعیت فعلی پروژه تأیید نشده است.",
+    sourceUrl: "https://www.instagram.com/reel/DE-cmcTRzU_/",
+    coverImage: "/developers/tahan/DE-cmcTRzU_.jpg",
+    coverNote: POST_COVER_NOTE,
+    mapPoint: { x: 63, y: 47 },
+  },
+  {
+    name: "واحدهای ۱۸۰ متری",
+    slug: "units-180",
+    location: "شهرک غرب — وکیل‌آباد",
+    status: STATUS.active,
+    description:
+      "واحدهای ۱۸۰ مترمربعی در شهرک غرب / وکیل‌آباد؛ گزارش مرحلهٔ شیارزنی در زمان انتشار پست.\n\n" +
+      "وضعیت «در حال اجرا» وضعیتِ گزارش‌شده در تاریخ انتشار است؛ وضعیت فعلی تأیید نشده است.",
+    sourceUrl: "https://www.instagram.com/reel/CaFGiBgDBY_/",
+    coverImage: "/developers/tahan/CaFGiBgDBY_.jpg",
+    coverNote: POST_COVER_NOTE,
+    mapPoint: { x: 73, y: 54 },
+  },
+  {
+    name: "پروژهٔ بازسازی ملک",
+    slug: "malk-reconstruction",
+    location: "شهرک غرب",
+    status: STATUS.active,
+    description:
+      "گزارش بازسازی یک ملک در شهرک غرب در نوامبر ۲۰۲۴ در صفحهٔ رسمی گروه منتشر شده است.\n\n" +
+      "وضعیت «در حال اجرا» بر اساس همان گزارش ثبت شده و وضعیت فعلی پروژه تأیید نشده است.",
+    sourceUrl: "https://www.instagram.com/reel/DCpFrabvk_s/",
+    coverImage: "/developers/tahan/CaPbyE1D9Zu.jpg",
+    coverNote: GALLERY_COVER_NOTE,
+    mapPoint: { x: 75, y: 66 },
+  },
+];
+
+const makanSeeds: ReportSeed[] = [
+  {
+    name: "فلاحی ۳۶",
+    slug: "falahi-36",
+    location: "فلاحی",
+    status: STATUS.active,
+    description:
+      "گزارش پیشرفت ۴۰ درصدی در تاریخ ۱۴۰۳/۰۷/۱۶ و ویدئویی از روند اجرا در ۱۵۳ روز (از گودبرداری تا مرحلهٔ پلی‌استر) در صفحهٔ رسمی گروه منتشر شده است.\n\n" +
+      "وضعیت «در حال اجرا» بر اساس گزارش همان پست ثبت شده؛ وضعیت فعلی پروژه تأیید نشده است.",
+    sourceUrl: "https://www.instagram.com/p/DA02WIntSUR/",
+    coverImage: "/developers/makan/DEH8xJ-IfSQ.jpg",
+    coverNote: POST_COVER_NOTE,
+    mapPoint: { x: 87, y: 64 },
+  },
+  {
+    name: "حسابی ۲۵",
+    slug: "hesabi-25",
+    location: "حسابی",
+    status: STATUS.active,
+    description:
+      "گزارش پیشرفت ۸۰ درصدی در تاریخ ۱۴۰۳/۰۵/۲۳ در صفحهٔ رسمی گروه منتشر شده و این پروژه در زمان انتشار نزدیک به تکمیل بوده است.\n\n" +
+      "وضعیت «در حال اجرا» وضعیتِ گزارش‌شده در تاریخ انتشار پست است؛ وضعیت فعلی تأیید نشده است.",
+    sourceUrl: "https://www.instagram.com/p/C-nWUyAthc-/",
+    coverImage: "/developers/makan/C-nWUyAthc-.jpg",
+    coverNote: POST_COVER_NOTE,
+    mapPoint: { x: 56, y: 61 },
+  },
+];
+
+function reportProjects(
+  developerId: number,
+  seeds: ReportSeed[],
+  idBase: number,
+): Project[] {
+  return seeds.map((seed, index) => {
+    const project: Project = {
+      id: idBase + index,
+      developerId,
+      name: seed.name,
+      slug: seed.slug,
+      city: "مشهد",
+      location: seed.location,
+      address: `مشهد، ${seed.location}`,
+      description: seed.description,
+      status: seed.status,
+      gallery: [],
+      sourceUrl: seed.sourceUrl,
+      isSample: false,
+    };
+    if (seed.buildingType !== undefined) project.buildingType = seed.buildingType;
+    if (seed.floors !== undefined) project.floors = seed.floors;
+    if (seed.units !== undefined) project.units = seed.units;
+    if (seed.coverImage !== undefined) project.coverImage = seed.coverImage;
+    if (seed.coverNote !== undefined) project.coverNote = seed.coverNote;
+    if (seed.gallery !== undefined) project.gallery = seed.gallery;
+    if (seed.mapPoint !== undefined) project.mapPoint = seed.mapPoint;
+    return project;
+  });
+}
+
+const tahanProjects: Project[] = reportProjects(2, tahanSeeds, 601);
+const makanProjects: Project[] = reportProjects(3, makanSeeds, 701);
+
 /** پروژههای هیچ سازندهٔ دیگری در منابع عمومی با جزئیات کافی پیدا نشد. */
-const projects: Project[] = [...malekanProjects];
+const projects: Project[] = [...malekanProjects, ...tahanProjects, ...makanProjects];
 
 export const mockDevelopers: Developer[] = [
   {
@@ -127,89 +321,65 @@ export const mockDevelopers: Developer[] = [
   },
   {
     id: 2,
-    name: "گروه ساختمانی سانت‌سازه",
-    slug: "santsazeh-group",
+    name: "گروه ساختمان‌سازی طحان",
+    slug: "tahan-group",
     city: "مشهد",
-    address: "مشهد — الهیه",
+    address: "مشهد — شهرک غرب، وکیل‌آباد و قاسم‌آباد (حوزهٔ فعالیت اعلام‌شده)",
     shortDescription:
-      "تیم طراحی و اجرا با بیش از ۱۰ سال سابقه در امور ساختمانی مشهد.",
+      "طراحی و اجرای پروژه‌های ساختمانی در مشهد؛ مشارکت در ساخت، بازسازی ملک و دکوراسیون داخلی.",
     description:
-      "گروه ساختمانی سانت‌سازه با بیش از ۱۰ سال سابقه و تخصص در امور ساختمانی در مشهد فعالیت می‌کند و به‌گفتهٔ این گروه، آرامش خیال مشتری در امور ساختمانی از اولویت‌های تیم طراحی و اجرای سانت‌سازه است.\n\nتصاویر نمونهٔ منتشرشده از سوی این گروه تنها بخشی از پروژه‌های مختلف آنها است که به‌گفتهٔ خودشان گویای سلیقه، دقت و تخصص این تیم است.\n\nمدیریت: مهندس حمید فلفلی.",
-    specialties: ["طراحی و اجرا"],
-    logo: "/developers/santsazeh/logo.jpg",
-    coverImage: "/developers/santsazeh/cover.jpg",
+      "گروه ساختمان‌سازی طحان در مشهد فعالیت می‌کند و حوزهٔ اعلام‌شدهٔ آن، طراحی و اجرای پروژه‌های ساختمانی، مشارکت در ساخت، بازسازی ملک و دکوراسیون داخلی است. تمرکز این گروه روی شهرک غرب، وکیل‌آباد و قاسم‌آباد است و پروژه‌های منتشرشدهٔ آن — مانند ساختمان ادیب ۹، فلاحی ۲۷ و واحدهای ۱۸۰ متری — در همین حوزه قرار می‌گیرند.\n\n" +
+      "سال تأسیس، نام حقوقی، نشانی دفتر و مدیران رسمی این گروه در منابع عمومی تأیید نشده است. ادعاهایی مانند «بزرگ‌ترین گروه مشارکت در ساخت شهرک غرب» و «هفت پروژه در دست احداث» ادعای خود گروه است و بررسی مستقل نشده است.\n\n" +
+      "وضعیت پروژه‌های فهرست‌شده بر اساس گزارشِ تاریخ انتشار پست‌های رسمی ثبت شده و وضعیت فعلی آنها تأیید نشده است؛ آخرین تاریخ شناسایی‌شده در منابع، اکتبر ۲۰۲۶ است.",
+    specialties: ["طراحی و اجرا", "مشارکت در ساخت", "بازسازی", "دکوراسیون داخلی"],
+    coverImage: "/developers/tahan/DD2T-68xCMB.jpg",
     gallery: [
-      "/developers/santsazeh/g1.jpg",
-      "/developers/santsazeh/g2.jpg",
-      "/developers/santsazeh/g3.jpg",
-      "/developers/santsazeh/g4.jpg",
+      "/developers/tahan/Czgxod5teJ_.jpg",
+      "/developers/tahan/DE-cmcTRzU_.jpg",
+      "/developers/tahan/CaFGiBgDBY_.jpg",
+      "/developers/tahan/DDSQ-4CCY5g.jpg",
+      "/developers/tahan/DD2T-68xCMB.jpg",
+      "/developers/tahan/CUSaX6pDf6l.jpg",
+      "/developers/tahan/CaPbyE1D9Zu.jpg",
     ],
     contactInfo: {
-      phone: "09155322921",
-      phone2: "09154410131",
-      instagram: "santsazeh.group",
+      phone: "09155144794",
+      phone2: "09387811601",
+      instagram: "tahan.building.group",
     },
-    source: { label: "۶۱۸", url: "https://618.ir/Store/1277" },
+    source: { label: "اینستاگرام رسمی طحان", url: "https://www.instagram.com/tahan.building.group/" },
     featured: true,
     isSample: false,
     projects: projects.filter((p) => p.developerId === 2),
   },
   {
     id: 3,
-    name: "گروه ساختمانی بارانا",
-    slug: "barana-group",
+    name: "گروه مهندسی ساختمانی ماکان",
+    slug: "makan-group",
     city: "مشهد",
-    address: "مشهد — بلوار ملک‌آباد، نبش گویا ۱",
     shortDescription:
-      "اجرای صفر تا صد بازسازی و دکوراسیون فروشگاه، تخریب و نوسازی ساختمان در مشهد.",
+      "ساختمان‌سازی مسکونی و آپارتمان‌سازی در مشهد؛ انتشار گزارش‌های پیشرفت پروژه‌ها.",
     description:
-      "گروه ساختمانی بارانا در مشهد اجرای صفر تا صد بازسازی و دکوراسیون فروشگاه را با رزومهٔ کاری و طراحی متناسب با سلیقهٔ کارفرما ارائه می‌دهد.\n\nتخریب و نوسازی ساختمان، گچکاری و کناف، پنجره و شیشهٔ دوجداره، درب ضدسرقت، کابینت و سازه‌های چوبی، انواع رنگ‌های ساختمانی، کاغذ دیواری و پتینه، آینه‌کاری، لوله‌کشی فاضلاب و گاز، گرمایش و کفسازی، ایزوگام و اجرای کاشی و سرامیک از دیگر خدمات اعلام‌شدهٔ این گروه است.\n\nاجرای پروژه‌ها با ضمانت کتبی اعلام شده است. مدیریت: رضا سرابندی، علی طاهری و خانم کاظمی.",
-    specialties: ["بازسازی", "دکوراسیون داخلی", "تأسیسات"],
-    logo: "/developers/barana/logo.jpg",
-    coverImage: "/developers/barana/cover.jpg",
+      "گروه مهندسی ساختمانی ماکان در مشهد فعالیت می‌کند و حوزهٔ اعلام‌شدهٔ آن، ساختمان‌سازی مسکونی و آپارتمان‌سازی است. این گروه پیشرفت پروژه‌هایش را با درصد و تاریخ در صفحهٔ رسمی اینستاگرام منتشر می‌کند؛ فلاحی ۳۶ با ۴۰ درصد پیشرفت و حسابی ۲۵ با ۸۰ درصد پیشرفت نمونه‌های همین گزارش‌ها هستند.\n\n" +
+      "پروژه‌های گزارش‌شدهٔ این گروه عمدتاً در محله‌های فلاحی و حسابی است و نام پروژه‌های دیگری مانند فلاحی ۸/۱۰ و میدان مادر نیز در صفحه دیده می‌شود اما جزئیات و وضعیت آنها تأیید نشده و در فهرست پروژه‌ها ثبت نشده است.\n\n" +
+      "نشانی دفتر، تلفن و مشخصات ثبتی این گروه در منابع قابل تأیید پیدا نشده و کانال رسمی اینستاگرام تنها راه ارتباطی مستند است. توجه: این گروه با «ماکان هومز» در کرج/فردیس متفاوت است و اطلاعات آن شرکت به این صفحه راه نمی‌یابد. وضعیت پروژه‌های فهرست‌شده بر اساس گزارشِ تاریخ انتشار پست ثبت شده و وضعیت فعلی آنها تأیید نشده است؛ آخرین تاریخ شناسایی‌شده در منابع، اکتبر ۲۰۲۶ است.",
+    specialties: ["ساختمان‌سازی مسکونی", "آپارتمان‌سازی"],
+    coverImage: "/developers/makan/C-nWUyAthc-.jpg",
     gallery: [
-      "/developers/barana/g1.jpg",
-      "/developers/barana/g2.jpg",
-      "/developers/barana/g3.jpg",
-      "/developers/barana/g4.jpg",
-      "/developers/barana/g5.jpg",
+      "/developers/makan/DEH8xJ-IfSQ.jpg",
+      "/developers/makan/C-nWUyAthc-.jpg",
+      "/developers/makan/DDFDJgpIb3J.jpg",
+      "/developers/makan/DAQmcqXt-Fc.jpg",
+      "/developers/makan/C8ro9k6tWr2.jpg",
+      "/developers/makan/C9H9y3_t6F-.jpg",
     ],
     contactInfo: {
-      phone: "09158000117",
-      phone2: "09151084559",
+      instagram: "makan_constructionn",
     },
-    source: { label: "۶۱۸", url: "https://618.ir/Store/5188" },
+    source: { label: "اینستاگرام رسمی ماکان", url: "https://www.instagram.com/makan_constructionn/" },
     featured: true,
     isSample: false,
     projects: projects.filter((p) => p.developerId === 3),
-  },
-  {
-    id: 4,
-    name: "گروه ساختمانی صفی",
-    slug: "saffi-group",
-    city: "مشهد",
-    address: "مشهد — کوهسنگی، کوهسنگی ۱۸",
-    shortDescription:
-      "طراحی ساختمان از پی تا بام، فونداسیون و اخذ پروانهٔ ساخت در مشهد.",
-    description:
-      "گروه ساختمانی صفی در مشهد خدماتی از جمله طراحی ساختمان از پی تا بام، انجام خدمات فونداسیون، محوطه‌سازی، طراحی نما، طراحی پلان پارکینگ، اخذ پروانهٔ ساخت و ساز و تهیهٔ نقشه‌های سازه و برق مکانیک را ارائه می‌دهد.\n\nمدیریت: مهندس مهرشاد صفی.",
-    specialties: ["طراحی و اجرا", "فونداسیون", "اخذ پروانه"],
-    logo: "/developers/saffi/logo.jpg",
-    coverImage: "/developers/saffi/cover.jpg",
-    gallery: [
-      "/developers/saffi/g1.jpg",
-      "/developers/saffi/g2.jpg",
-      "/developers/saffi/g3.jpg",
-      "/developers/saffi/g4.jpg",
-      "/developers/saffi/g5.jpg",
-    ],
-    contactInfo: {
-      phone: "09154050936",
-    },
-    source: { label: "۶۱۸", url: "https://618.ir/Store/6121" },
-    featured: false,
-    isSample: false,
-    projects: projects.filter((p) => p.developerId === 4),
   },
 ];
 
