@@ -28,8 +28,8 @@ const FALLBACK: TeaserArticle[] = [
     categoryLabel: "ارزش‌گذاری ملک",
     excerpt:
       "سنجش اولیهٔ ارزش یک ملک بر اساس مشخصات و شرایط بازار؛ با تفکیک سه نقش مشاور، برآورد اولیه و کارشناسی رسمی.",
-    cover: "/developers/tahan/CaFGiBgDBY_.jpg",
-    coverAlt: "نمای یک پروژهٔ ساختمانی مسکونی",
+    cover: "/magazine/assets/covers/valuation.jpg",
+    coverAlt: "نمای یک ساختمان مسکونی سفید با بالکن‌ها",
     readTime: 6,
   },
   {
@@ -39,8 +39,8 @@ const FALLBACK: TeaserArticle[] = [
     categoryLabel: "تحلیل بازار",
     excerpt:
       "چرا دو واحد هم‌متراژ در قاسم‌آباد قیمت‌های متفاوتی دارند؟ نگاهی به عامل‌های موقعیتی، ساختمانی و تقاضا.",
-    cover: "/developers/tahan/CaPbyE1D9Zu.jpg",
-    coverAlt: "نمای یک ساختمان مسکونی در بافت شهری",
+    cover: "/magazine/assets/covers/qasem-abad.jpg",
+    coverAlt: "نمای یک ساختمان مسکونی مدرن با شبکه پنجره‌ها",
     readTime: 5,
   },
   {
@@ -50,8 +50,8 @@ const FALLBACK: TeaserArticle[] = [
     categoryLabel: "خرید و فروش",
     excerpt:
       "چک‌لیست عملی بررسی سند، وضعیت ثبتی، پایان‌کار و قرارداد قبل از خرید ملک؛ برای معامله‌ای بدون سورپرایز ناخوشایند.",
-    cover: "/developers/tahan/CUSaX6pDf6l.jpg",
-    coverAlt: "نمای ورودی یک ساختمان مسکونی",
+    cover: "/magazine/assets/covers/documents.jpg",
+    coverAlt: "کلید، سند ملکی و ماکت خانه روی میز",
     readTime: 6,
   },
 ];
@@ -116,7 +116,7 @@ export function MagazineTeaser() {
               id="magazine-teaser-title"
               className="mt-4 max-w-xl text-[26px] leading-[1.4] font-black text-white sm:text-[32px] lg:text-[36px]"
             >
-              از مجله تخصصی امیر طهان
+              مجله تخصصی ملک
             </h2>
             <p className="mt-4 max-w-xl text-[13.5px] leading-[2.15] text-mist-400 sm:text-[14.5px]">
               دانستنی‌های ملک قبل از معامله؛ برآورد قیمت، خرید و فروش، تحلیل بازار،

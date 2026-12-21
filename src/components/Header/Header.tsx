@@ -91,7 +91,7 @@ export function Header() {
                     go(item.id);
                   }}
                   className={cn(
-                    "relative rounded-lg px-3.5 py-2 text-[14px] font-medium transition-colors duration-300",
+                    "relative whitespace-nowrap rounded-lg px-3.5 py-2 text-[14px] font-medium transition-colors duration-300",
                     isActive ? "text-white" : "text-mist-400 hover:text-white",
                   )}
                 >
@@ -110,7 +110,7 @@ export function Header() {
               <a
                 key={page.key}
                 href={page.href}
-                className="relative rounded-lg px-3.5 py-2 text-[14px] font-medium text-mist-400 transition-colors duration-300 hover:text-white"
+                className="relative whitespace-nowrap rounded-lg px-3.5 py-2 text-[14px] font-medium text-mist-400 transition-colors duration-300 hover:text-white"
               >
                 {page.label}
               </a>
@@ -124,7 +124,7 @@ export function Header() {
                 aria-current={isValuation ? "page" : undefined}
                 onClick={() => trackEvent("cta_valuation", { placement: "header" })}
                 className={cn(
-                  "inline-flex items-center gap-2 rounded-xl border px-3.5 py-2.5 text-[12.5px] font-semibold transition-colors",
+                  "inline-flex items-center gap-2 whitespace-nowrap rounded-xl border px-3.5 py-2.5 text-[12.5px] font-semibold transition-colors",
                   isValuation
                     ? "border-gold-500/55 bg-gold-500/10 text-gold-300"
                     : "border-white/12 text-mist-100 hover:border-gold-500/50 hover:text-gold-400",
@@ -140,7 +140,7 @@ export function Header() {
                 aria-current={isRental ? "page" : undefined}
                 onClick={() => trackEvent("cta_rental", { placement: "header" })}
                 className={cn(
-                  "inline-flex items-center gap-2 rounded-xl border px-3.5 py-2.5 text-[12.5px] font-semibold transition-colors",
+                  "inline-flex items-center gap-2 whitespace-nowrap rounded-xl border px-3.5 py-2.5 text-[12.5px] font-semibold transition-colors",
                   isRental
                     ? "border-gold-500/55 bg-gold-500/10 text-gold-300"
                     : "border-white/12 text-mist-100 hover:border-gold-500/50 hover:text-gold-400",
@@ -157,7 +157,7 @@ export function Header() {
                 aria-current={isDevelopers ? "page" : undefined}
                 onClick={() => trackEvent("cta_developers", { placement: "header" })}
                 className={cn(
-                  "hidden items-center gap-2 rounded-xl border px-3.5 py-2.5 text-[12.5px] font-semibold transition-colors lg:inline-flex",
+                  "hidden items-center gap-2 whitespace-nowrap rounded-xl border px-3.5 py-2.5 text-[12.5px] font-semibold transition-colors lg:inline-flex",
                   isDevelopers
                     ? "border-gold-500/55 bg-gold-500/10 text-gold-300"
                     : "border-white/12 text-mist-100 hover:border-gold-500/50 hover:text-gold-400",
@@ -186,7 +186,7 @@ export function Header() {
                 e.preventDefault();
                 go("contact");
               }}
-              className="btn btn-gold hidden !px-5 !py-3 !text-[13.5px] sm:inline-flex"
+              className="btn btn-gold hidden whitespace-nowrap !px-5 !py-3 !text-[13.5px] sm:inline-flex"
             >
               درخواست مشاوره
               <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

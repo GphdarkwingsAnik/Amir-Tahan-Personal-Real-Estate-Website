@@ -1021,13 +1021,13 @@ img {
 .m-prose ul li::marker { color: var(--gold-500); }
 .m-prose ol li::marker { color: var(--gold-500); font-weight: 700; }
 
-.m-prose a {
+.m-prose a:not(.btn) {
   color: var(--gold-400);
   text-decoration: underline;
   text-underline-offset: 4px;
   text-decoration-color: rgba(242, 215, 91, 0.4);
 }
-.m-prose a:hover { text-decoration-color: var(--gold-400); }
+.m-prose a:not(.btn):hover { text-decoration-color: var(--gold-400); }
 
 .m-prose strong { color: #fff; font-weight: 800; }
 
