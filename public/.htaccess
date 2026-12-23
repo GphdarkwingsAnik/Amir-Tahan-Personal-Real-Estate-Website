@@ -23,11 +23,11 @@
 
   RewriteCond %{REQUEST_FILENAME} !-f
   RewriteCond %{REQUEST_FILENAME} !-d
-  RewriteRule ^magazine/category/[^/]+/?$ magazine/category.php [L,QSA]
+  RewriteRule ^magazine/category/([^/]+)/?$ magazine/category.php?slug=$1 [L,QSA]
 
   RewriteCond %{REQUEST_FILENAME} !-f
   RewriteCond %{REQUEST_FILENAME} !-d
-  RewriteRule ^magazine/[^/]+/?$ magazine/article.php [L,QSA]
+  RewriteRule ^magazine/([^/]+)/?$ magazine/article.php?slug=$1 [L,QSA]
 
   RewriteRule ^sitemap\.xml$ sitemap.php [L]
 </IfModule>
