@@ -20,7 +20,9 @@ export type TrackEvent =
   | "wizard_step"
   | "hood_select"
   | "lead_submit"
-  | "request_submit";
+  | "request_submit"
+  | "magazine_click"
+  | "magazine_article_open";
 
 export type TrackMeta = Partial<
   Record<

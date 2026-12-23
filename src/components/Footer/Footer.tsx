@@ -16,10 +16,12 @@ import { scrollToSection } from "@/hooks/useSiteHooks";
 import {
   DEVELOPERS_PATH,
   isDevelopersRoute,
+  isMagazineRoute,
   isRentalRoute,
   isValuationRoute,
   sectionHref,
   RENTAL_PATH,
+  MAGAZINE_PATH,
   VALUATION_PATH,
 } from "@/utils/routes";
 import { trackEvent } from "@/lib/track";
@@ -30,6 +32,7 @@ export function Footer() {
   const isValuation = isValuationRoute();
   const isRental = isRentalRoute();
   const isDevelopers = isDevelopersRoute();
+  const isMagazine = isMagazineRoute();
   const isTool = isValuation || isRental || isDevelopers;
 
   return (
@@ -161,6 +164,20 @@ export function Footer() {
                 >
                   <span className="h-px w-0 bg-gold-500 transition-all duration-300 group-hover:w-4" />
                   سازندگان
+                  <span className="rounded bg-gold-500/15 px-1.5 py-0.5 text-[9px] font-bold text-gold-300">
+                    جدید
+                  </span>
+                </a>
+              </li>
+              <li>
+                <a
+                  href={MAGAZINE_PATH}
+                  aria-current={isMagazine ? "page" : undefined}
+                  onClick={() => trackEvent("magazine_click", { placement: "footer" })}
+                  className="group inline-flex items-center gap-2 text-[13.5px] font-semibold text-gold-400 transition-colors hover:text-gold-300"
+                >
+                  <span className="h-px w-0 bg-gold-500 transition-all duration-300 group-hover:w-4" />
+                  مجله تخصصی
                   <span className="rounded bg-gold-500/15 px-1.5 py-0.5 text-[9px] font-bold text-gold-300">
                     جدید
                   </span>

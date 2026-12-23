@@ -97,6 +97,7 @@ function mag_page_head(array $meta = []): void
   <meta name="author" content="امیر طهان" />
   <meta name="robots" content="<?= at_h($robots) ?>" />
   <link rel="canonical" href="<?= at_h($canonical) ?>" />
+  <link rel="alternate" type="application/rss+xml" title="مجله تخصصی امیر طهان" href="/magazine/feed.xml" />
 
   <link rel="icon" href="/favicon.ico" sizes="any" />
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />

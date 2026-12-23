@@ -7,6 +7,7 @@
 # مجلهٔ تخصصی — رندر سمت سرور با PHP (متا و اسکیما در HTML اولیه):
 #   /magazine/category/:slug/  →  magazine/category.php
 #   /magazine/:slug/           →  magazine/article.php
+#   /magazine/feed.xml         →  magazine/feed.php (فید RSS)
 #   /sitemap.xml               →  sitemap.php (سایت‌مپ پویا؛ اگر PHP در دسترس
 #                                 نباشد، فایل استاتیک سر جایش می‌ماند)
 # ---------------------------------------------------------------------------
@@ -20,6 +21,10 @@
   RewriteCond %{REQUEST_FILENAME} !-f
   RewriteCond %{REQUEST_FILENAME} !-d
   RewriteRule ^projects/[^/]+/?$ projects/index.html [L,QSA]
+
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteRule ^magazine/feed\.xml$ magazine/feed.php [L]
 
   RewriteCond %{REQUEST_FILENAME} !-f
   RewriteCond %{REQUEST_FILENAME} !-d

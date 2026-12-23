@@ -35,6 +35,8 @@ function at_event_names(): array
         'hood_select',
         'lead_submit',
         'request_submit',
+        'magazine_click',
+        'magazine_article_open',
     ];
 }
 

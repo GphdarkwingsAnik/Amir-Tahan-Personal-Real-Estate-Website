@@ -14,6 +14,11 @@ export function isDevelopersRoute(): boolean {
   return /\/developers(?:\/|$)/.test(window.location.pathname);
 }
 
+export function isMagazineRoute(): boolean {
+  if (typeof window === "undefined") return false;
+  return /\/magazine(?:\/|$)/.test(window.location.pathname);
+}
+
 /** صفحهٔ پروژه: /projects/:slug — در MPA با ورودی projects/index.html سرو میشود. */
 export function isProjectDetailRoute(): boolean {
   if (typeof window === "undefined") return false;
